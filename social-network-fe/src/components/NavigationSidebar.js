@@ -3,9 +3,14 @@ import { HeartOutlined, HomeFilled, LoginOutlined, LogoutOutlined, MessageFilled
 import { useNavigate } from "react-router-dom";
 import AuthContext from "../contexts/AuthContext";
 import { message } from "antd";
+import { NotificationContext } from "../contexts/Notification.Context";
 
 function NavigationSidebar() {
   const { user, setUser } = useContext(AuthContext);
+  const { notification } = useContext(NotificationContext)
+  const lengthNotificationUnRead = notification.filter((item) => {
+    return item.isRead === false
+  }).length
   const [messageApi, contextHolder] = message.useMessage();
   const nav = useNavigate();
 
@@ -18,10 +23,11 @@ function NavigationSidebar() {
     setUser(null);
   };
 
+
   return (
     <>
       {contextHolder}
-      <div className="px-5 h-screen bg-gray-100 shadow-md">
+      <div className="px-5 h-screen bg-gray-100 shadow-md sticky top-0">
         <h3 className="font-bold text-2xl text-blue-400 my-5">Social Network</h3>
 
         <div className="my-10 flex items-center gap-2 cursor-pointer" onClick={() => nav("/")}>
@@ -34,9 +40,15 @@ function NavigationSidebar() {
           <span className="font-normal text-lg">Tìm kiếm</span>
         </div>
 
-        <div className="my-10 flex items-center gap-2 cursor-pointer">
+        <div className="my-10 flex items-center gap-2 cursor-pointer relative" onClick={() => { nav("/notification") }}>
           <div className="text-xl"><HeartOutlined /></div>
           <span className="font-normal text-lg">Thông báo</span>
+          {lengthNotificationUnRead > 0 && (
+            <span className="absolute top-2 right-20 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5">
+              {lengthNotificationUnRead}
+            </span>
+          )}
+
         </div>
 
         <div className="my-10 flex items-center gap-2 cursor-pointer">
@@ -73,7 +85,7 @@ function NavigationSidebar() {
               <div className="text-xl"><LoginOutlined /></div>
               <span className="font-normal text-lg">Đăng nhập</span>
             </div>
-            
+
             <div
               className="my-10 flex items-center gap-2 cursor-pointer"
               onClick={() => nav("/register")}

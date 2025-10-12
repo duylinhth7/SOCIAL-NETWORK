@@ -55,7 +55,6 @@ export class PostsController {
     return this.postsService.getPostDetail(req.user, id);
   }
 
-
   @UseInterceptors(FilesInterceptor('images'))
   @UseGuards(JwtAuthGuard)
   @Patch('/update/:id')
@@ -65,42 +64,49 @@ export class PostsController {
     @Body() data: any,
     @UploadedFiles() images: Express.Multer.File,
   ) {
-    if(images) data["images"] = images;
+    if (images) data['images'] = images;
     return this.postsService.updatePost(req.user, id, data);
-  };
+  }
 
   @UseGuards(JwtAuthGuard)
-  @Delete("/delete/:id")
-  deletePost(@Req() req:any, @Param("id") id: string){
+  @Delete('/delete/:id')
+  deletePost(@Req() req: any, @Param('id') id: string) {
     return this.postsService.deletePost(req.user, id);
   }
 
-
   @UseGuards(JwtAuthGuard)
-  @Post("/reactions/:id")
-  reactionsPost(@Req() req: any, @Param("id") id:string, @Body() data:any){
-    return this.postsService.reactionsPost(req.user, id, data);
+  @Post('/like/:id')
+  likePost(@Req() req: any, @Param('id') id: string) {
+    return this.postsService.likePost(req.user, id);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Post('/like/:id')
+  unLikePost(@Req() req: any, @Param('id') id: string) {
+    return this.postsService.unLikePost(req.user, id);
+  }
 
   @UseInterceptors(FileInterceptor('image'))
   @UseGuards(JwtAuthGuard)
-  @Post("/comment/:id")
-  commentPost(@Req() req:any, @Param("id") id:string, @Body() data:any, @UploadedFile() image: Express.Multer.File){
-    return this.postsService.commentPost(req.user, id, data, image)
+  @Post('/comment/:id')
+  commentPost(
+    @Req() req: any,
+    @Param('id') id: string,
+    @Body() data: any,
+    @UploadedFile() image: Express.Multer.File,
+  ) {
+    return this.postsService.commentPost(req.user, id, data, image);
   }
 
   @UseGuards(JwtAuthGuard)
-  @Delete("/comment/delete/:id")
-  deleteComment(@Req() req:any, @Param("id") id:string){
-    return this.postsService.deleteComment(req.user, id)
+  @Delete('/comment/delete/:id')
+  deleteComment(@Req() req: any, @Param('id') id: string) {
+    return this.postsService.deleteComment(req.user, id);
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get("/comment/:id")
-  getAllComment(@Req() req:any, @Param("id") id:string){
+  @Get('/comment/:id')
+  getAllComment(@Req() req: any, @Param('id') id: string) {
     return this.postsService.getAllComment(req.user, id);
   }
-
-
 }

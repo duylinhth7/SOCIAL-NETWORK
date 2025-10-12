@@ -14,7 +14,7 @@ export class Notification{
     post_id: string;
 
     @Prop()
-    fromUser_id: string;
+    user_send_id: string;
 
     @Prop()
     comment_id: string;
