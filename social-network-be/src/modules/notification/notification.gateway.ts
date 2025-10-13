@@ -7,19 +7,20 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { NotificationService } from '../notification/notification.service';
+import { AppGateway } from 'src/app.gateway';
 
 @WebSocketGateway()
 export class NotificationGateway {
   constructor() {}
   @WebSocketServer()
-  sever: Server;
+  server: Server;
 
   //Send Notification to client
   async sendNotification(notification: any, user_receive:string){
     try {
-        
+      this.server.to(user_receive.toString()).emit("SERVER_SEND_NOTIFICATION", notification)
     } catch (error) {
-        
+        console.log(error)
     }
   }
 }

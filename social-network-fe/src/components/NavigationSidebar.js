@@ -43,11 +43,11 @@ function NavigationSidebar() {
         <div className="my-10 flex items-center gap-2 cursor-pointer relative" onClick={() => { nav("/notification") }}>
           <div className="text-xl"><HeartOutlined /></div>
           <span className="font-normal text-lg">Thông báo</span>
-          {lengthNotificationUnRead > 0 && (
+          {lengthNotificationUnRead > 0 ? (
             <span className="absolute top-2 right-20 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5">
               {lengthNotificationUnRead}
             </span>
-          )}
+          ) : (<></>)}
 
         </div>
 

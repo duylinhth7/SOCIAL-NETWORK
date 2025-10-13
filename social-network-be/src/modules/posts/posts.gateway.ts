@@ -23,6 +23,7 @@ export class PostsGateway {
   ) {
     const user_id = data.user._id;
     const user_send = data.user;
+    
     const post = await this.postsService.likePost(data.user, data.post_id);
     await this.notificationService.createNotification(post, user_send, "like");
     this.sever.emit('SERVER_RETURN_LIKE', {
@@ -40,6 +41,7 @@ export class PostsGateway {
   ) {
     const user_id = data.user._id;
     const post = await this.postsService.unLikePost(data.user, data.post_id);
+    await this.notificationService.removeNotification(post, data.user, "like");
     this.sever.emit('SERVER_RETURN_UNLIKE', {
       post,
       user_id,

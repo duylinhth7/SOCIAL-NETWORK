@@ -11,7 +11,10 @@ export const NotificationProvider = ({ children }) => {
     const fetchApi = async () => {
         try {
             const response = await getNotificationsApi();
-            setNotification(response);
+            //Cần fix lại
+            if(response.statusCode !== 401){
+                setNotification(response)
+            }
         } catch (error) {
             return error;
         }

@@ -17,6 +17,11 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   server: Server;
 
   handleConnection(client: Socket) {
+    const user_id = client.handshake.query.user_id as string;
+    if (user_id) {
+      client.join(user_id); // join vào phòng có tên userId
+      console.log(`User ${user_id} đã kết nối và join vào phòng ${user_id}`);
+    }
     console.log(`Client connected: ${client.id}`);
   }
 

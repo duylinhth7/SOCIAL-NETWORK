@@ -9,16 +9,17 @@ import { NotificationGateway } from './notification.gateway';
 @Injectable()
 export class NotificationService {
   constructor(
-    @InjectModel(Notification.name) private notificationModel: Model<Notification>,
-    private readonly notificationGateway: NotificationGateway
+    @InjectModel(Notification.name)
+    private notificationModel: Model<Notification>,
+    private readonly notificationGateway: NotificationGateway,
   ) {}
 
   // Get all Noti
-  async getNotification(user:any){
+  async getNotification(user: any) {
     try {
-      const user_id:string = user._id;
+      const user_id: string = user._id;
       const notifications = await this.notificationModel.find({
-        user_id: user_id
+        user_id: user_id,
       });
       return notifications;
     } catch (error) {
@@ -27,31 +28,52 @@ export class NotificationService {
   }
 
   //Create new noti
-  async createNotification(data:any, user_send:any, typeNotification:string){
+  async createNotification(
+    post: any,
+    user_send: any,
+    typeNotification: string,
+  ) {
     try {
-      enum type{  
-        LIKE = "like",
-        COMMENT = "comment",
+      enum type {
+        LIKE = 'like',
+        COMMENT = 'comment',
         //....
       }
-      const user_receive:string = data.user_id._id;
-      const post_id: string = data.post_id;
-      
-      switch(typeNotification){
+      const user_receive: string = post.user_id._id;
+      const post_id: string = post._id;
+
+      switch (typeNotification) {
         case type.LIKE:
           const data = {
             user_id: user_receive,
-            user_send_id: user_send.id,
+            user_send_id: user_send._id,
             post_id: post_id,
             type: type.LIKE,
-            message: `${user_send.fullname} vừa thích một bài viết của bạn.`
+            message: `${user_send.fullname} vừa thích một bài viết của bạn.`,
           };
           const notification = await this.notificationModel.create(data);
-          return this.notificationGateway.sendNotification(notification, user_receive)
+          await this.notificationGateway.sendNotification(
+            notification,
+            user_receive,
+          );
       }
-      
+    } catch (error) {}
+  }
+
+  //Remove notification
+  async removeNotification(
+    post: any,
+    user_send: any,
+    typeRemoveNotification: string,
+  ) {
+    try {
+      await this.notificationModel.deleteOne({
+        post_id: post._id,
+        user_send_id: user_send._id,
+        type: typeRemoveNotification
+      });
     } catch (error) {
-      
+      throw new error
     }
   }
 }

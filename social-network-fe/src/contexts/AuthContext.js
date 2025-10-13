@@ -15,6 +15,10 @@ export const AuthProvider = ({ children }) => {
                 .finally(() => setLoading(false));
         }
     }, [])
+    if(user){
+        localStorage.setItem("user_id", user._id);
+    }
+    
 
     return (
         <AuthContext.Provider value={{ user, setUser, loading }}>
