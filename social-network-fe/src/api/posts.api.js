@@ -16,3 +16,37 @@ export const getPostsApi = async (page, limit, type) => {
         return error;
     }
 }
+
+// Get detail Post
+export const getDetailPost = async (id) => {
+    try {
+        const response = await fetch(api + `/${id}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        })
+        return await response.json()
+
+    } catch (error) {
+        return error;
+    }
+}
+
+//Get Comment in Post
+// localhost:3000/posts/comment/68eb49fafb0c187975a8721f?page=1&limit=3
+export const getCommentApi = async (id, page, limit) => {
+    try {
+        const response = await fetch(api + `/comment/${id}?page=${page}&limit=${limit}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return await response.json();
+    } catch (error) {
+        return error
+    }
+}

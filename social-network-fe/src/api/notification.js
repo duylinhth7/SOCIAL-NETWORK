@@ -11,7 +11,7 @@ export const getNotificationsApi = async () => {
                 Authorization: `Bearer ${token}`,
             }
         });
-        return await response.json();
+        return response;
     } catch (error) {
         return error;
     }

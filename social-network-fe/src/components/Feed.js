@@ -4,12 +4,14 @@ import { CommentOutlined, DashOutlined, EllipsisOutlined, HeartFilled, HeartOutl
 import PostImages from "./PostImages";
 import AuthContext from "../contexts/AuthContext";
 import socket from "../socket";
+import { useNavigate } from "react-router-dom";
 
 function Feed() {
     const { user, setUser } = useContext(AuthContext);
     const [data, setData] = useState([]);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
+    const nav = useNavigate()
     const limit = 3;
     const fetchApi = async () => {
         try {
@@ -113,14 +115,15 @@ function Feed() {
                                                     (<></>)
                                             }
                                         </div>
-                                        <div className="flex gap-4 py-3 text-2xl">
+                                        <div className="flex gap-2 py-3 text-2xl items-center">
                                             {
                                                 item.likes.includes(user._id) ?
                                                     (<span className="cursor-pointer text-red-500" onClick={() => { handleUnLike(item._id) }}><HeartFilled /></span>)
                                                     : (<span className="cursor-pointer" onClick={() => { handleLike(item._id) }}><HeartOutlined /></span>)
                                             }
-                                            <span className="cursor-pointer"><CommentOutlined /></span>
-                                            <span className="cursor-pointer"><SendOutlined /></span>
+                                            <span className="text-base text-center font-semibold">{item.likes.length}</span>
+                                            <span className="cursor-pointer px-4" onClick={() => {nav(`/post/${item._id}`)}}><CommentOutlined /></span>
+                                            <span className="cursor-pointer px-4"><SendOutlined /></span>
                                         </div>
                                         <div className="flex gap-3">
                                             <b>{item.user_id.fullname}</b>

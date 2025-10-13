@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { HeartOutlined, HomeFilled, LoginOutlined, LogoutOutlined, MessageFilled, SearchOutlined, UserAddOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import AuthContext from "../contexts/AuthContext";
@@ -8,11 +8,15 @@ import { NotificationContext } from "../contexts/Notification.Context";
 function NavigationSidebar() {
   const { user, setUser } = useContext(AuthContext);
   const { notification } = useContext(NotificationContext)
-  const lengthNotificationUnRead = notification.filter((item) => {
-    return item.isRead === false
-  }).length
   const [messageApi, contextHolder] = message.useMessage();
+  const [unReadNoti, setUnReadNoti] = useState(0);
   const nav = useNavigate();
+  useEffect(() => {
+    setUnReadNoti(notification.filter((item) => {
+      return item.isRead === false
+    }).length)
+  }, [notification])
+  
 
   const handleLogout = () => {
     localStorage.removeItem("access_token");
@@ -43,9 +47,9 @@ function NavigationSidebar() {
         <div className="my-10 flex items-center gap-2 cursor-pointer relative" onClick={() => { nav("/notification") }}>
           <div className="text-xl"><HeartOutlined /></div>
           <span className="font-normal text-lg">Thông báo</span>
-          {lengthNotificationUnRead > 0 ? (
+          {unReadNoti > 0 ? (
             <span className="absolute top-2 right-20 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5">
-              {lengthNotificationUnRead}
+              {unReadNoti}
             </span>
           ) : (<></>)}
 

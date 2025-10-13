@@ -93,7 +93,7 @@ export class PostsService {
             user_id: user.id,
           },
         ],
-      });
+      }).populate("user_id", "fullname avatar");
       if (!postDetail) {
         throw new NotFoundException('Không tìm thấy bài viết hợp lệ');
       }
@@ -151,14 +151,16 @@ export class PostsService {
           $addToSet: { likes: user._id },
         },
       );
-      const post = await this.postModel.findById(id).populate("user_id", "avatar fullname");
+      const post = await this.postModel
+        .findById(id)
+        .populate('user_id', 'avatar fullname');
       return post;
     } catch (error) {
       throw error;
     }
   }
 
-    //LikePost
+  //LikePost
   async unLikePost(user: any, id: string) {
     try {
       await this.postModel.updateOne(
@@ -169,7 +171,9 @@ export class PostsService {
           $pull: { likes: user._id },
         },
       );
-      const post = await this.postModel.findById(id).populate("user_id", "fullname avatar");
+      const post = await this.postModel
+        .findById(id)
+        .populate('user_id', 'fullname avatar');
       return post;
     } catch (error) {
       throw error;
@@ -217,9 +221,15 @@ export class PostsService {
   }
 
   // Get all comment
-  async getAllComment(user: any, id: string) {
+  async getAllComment(id: string, limit: number, page: number) {
     try {
-      const comments = await this.commentModel.find({ post_id: id });
+      const skip: number = (page - 1) * limit;
+      const comments = await this.commentModel
+        .find({
+          post_id: id,
+        })
+        .limit(limit)
+        .skip(skip);      
       return comments;
     } catch (error) {
       throw error;

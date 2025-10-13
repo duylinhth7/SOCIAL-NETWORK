@@ -8,20 +8,6 @@ import { useNavigate } from "react-router-dom";
 function Notification() {
     const { notification, setNotification } = useContext(NotificationContext);
     const nav = useNavigate();
-    console.log(notification);
-
-
-    //Nhận tín hiệu từ server
-    useEffect(() => {
-        socket.on("SERVER_SEND_NOTIFICATION", (data) => {
-            setNotification((prev) =>
-                [...prev, data]
-            )
-        });
-        return () => {
-            socket.off("SERVER_SEND_NOTIFICATION"); // cleanup listener
-        };
-    })
     return (
         <>
             <div className="py-5 pl-5">

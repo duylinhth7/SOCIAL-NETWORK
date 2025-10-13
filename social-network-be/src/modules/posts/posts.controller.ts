@@ -106,7 +106,7 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Get('/comment/:id')
-  getAllComment(@Req() req: any, @Param('id') id: string) {
-    return this.postsService.getAllComment(req.user, id);
+  getAllComment( @Param('id') id: string, @Query("limit") limit:number, @Query("page") page:number) {
+    return this.postsService.getAllComment(id, limit, page);
   }
 }
