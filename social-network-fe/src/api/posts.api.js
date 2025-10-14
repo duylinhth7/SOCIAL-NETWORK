@@ -50,3 +50,20 @@ export const getCommentApi = async (id, page, limit) => {
         return error
     }
 }
+
+//Post comment
+export const postCommentApi = async (id, content) => {
+    try {
+        const response = await fetch(api + `/comment/${id}`, {
+            method: "POST",
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({content})
+        });
+        return response;
+    } catch (error) {
+        
+    }
+}

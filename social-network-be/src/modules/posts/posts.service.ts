@@ -10,6 +10,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Post } from 'src/schemas/post.schema';
 import mongoose, { Model, Types } from 'mongoose';
 import { Comment } from 'src/schemas/comment.schema';
+import { PostsGateway } from './posts.gateway';
 
 @Injectable()
 export class PostsService {
@@ -229,7 +230,7 @@ export class PostsService {
           post_id: id,
         })
         .limit(limit)
-        .skip(skip);      
+        .skip(skip).populate("user_id", "fullname avatar");      
       return comments;
     } catch (error) {
       throw error;

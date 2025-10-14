@@ -19,7 +19,7 @@ function PostImages({ images }) {
                     <img
                         src={img}
                         alt=""
-                        className="max-w-[450px] max-h-[650px] object-cover rounded-lg"
+                        className="max-w-[450px] max-h-[650px] object-cover rounded-sm"
                     />
                 </SwiperSlide>
             ))}
