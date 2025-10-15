@@ -11,20 +11,17 @@ import { NotificationService } from '../notification/notification.service';
 
 @WebSocketGateway()
 export class PostsGateway {
-  constructor(private readonly postsService: PostsService, private readonly notificationService: NotificationService) {}
+  constructor(private readonly notificationService: NotificationService) {}
   @WebSocketServer()
   sever: Server;
 
   //CLIENT LIKE POST
-  @SubscribeMessage('CLIENT_LIKE_POST')
   async handleLikePost(
-    @MessageBody() data: any,
-    @ConnectedSocket() client: Socket,
+    post: any,
+    user:any
   ) {
-    const user_id = data.user._id;
-    const user_send = data.user;
-    
-    const post = await this.postsService.likePost(data.user, data.post_id);
+    const user_id = post.user_id._id;
+    const user_send = user;
     await this.notificationService.createNotification(post, user_send, "like");
     this.sever.emit('SERVER_RETURN_LIKE', {
       post,
@@ -33,19 +30,24 @@ export class PostsGateway {
   }
   //END CLIENT LIKE POST
 
-  //CLIENT LIKE POST
-  @SubscribeMessage('CLIENT_UNLIKE_POST')
+  // CLIENT UNLIKE POST
   async handleUnLikePost(
-    @MessageBody() data: any,
-    @ConnectedSocket() client: Socket,
+    post: any,
+    user:any
   ) {
-    const user_id = data.user._id;
-    const post = await this.postsService.unLikePost(data.user, data.post_id);
-    await this.notificationService.removeNotification(post, data.user, "like");
+    const user_unlike = user;
+    await this.notificationService.removeNotification(post, user_unlike, "like");
     this.sever.emit('SERVER_RETURN_UNLIKE', {
-      post,
-      user_id,
+      post
     });
   }
-  //END CLIENT LIKE POST
+  // END CLIENT UNLIKE POST
+
+  //Client Post Comment
+  async handlePostComment(post:any, user:any){
+    const user_send = user;
+    await this.notificationService.createNotification(post, user_send, "comment")
+    
+  }
+  //end client post comment
 }

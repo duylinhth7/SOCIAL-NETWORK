@@ -12,6 +12,7 @@ import AuthContext from "../contexts/AuthContext";
 import socket from "../socket";
 import { motion, AnimatePresence } from "framer-motion";
 import PostDetail from "../pages/PostDetail"; // 👈 import thêm dòng này
+import { LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
 
 function Feed() {
   const { user } = useContext(AuthContext);
@@ -61,10 +62,6 @@ function Feed() {
     console.log(post_id, value);
   };
 
-  // Like
-  const handleLike = async (post_id) => {
-    socket.emit("CLIENT_LIKE_POST", { user, post_id });
-  };
 
   socket.on("SERVER_RETURN_LIKE", (dataServer) => {
     setData((prevData) =>
@@ -73,10 +70,6 @@ function Feed() {
       )
     );
   });
-
-  const handleUnLike = async (post_id) => {
-    socket.emit("CLIENT_UNLIKE_POST", { user, post_id });
-  };
 
   socket.on("SERVER_RETURN_UNLIKE", (dataServer) => {
     setData((prevData) =>
@@ -133,7 +126,7 @@ function Feed() {
                     <span
                       className="cursor-pointer text-red-500"
                       onClick={() => {
-                        handleUnLike(item._id);
+                        UnLikePostHelper(item._id);
                       }}
                     >
                       <HeartFilled />
@@ -142,7 +135,7 @@ function Feed() {
                     <span
                       className="cursor-pointer"
                       onClick={() => {
-                        handleLike(item._id);
+                        LikePostHelper(item._id);
                       }}
                     >
                       <HeartOutlined />

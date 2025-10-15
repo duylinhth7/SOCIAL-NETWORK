@@ -56,8 +56,22 @@ export class NotificationService {
             notification,
             user_receive,
           );
+          break;
+
+        case type.COMMENT:
+          const dataComment = {
+            user_id: user_receive,
+            user_send_id: user_send._id,
+            post_id: post_id,
+            type: type.COMMENT,
+            message: `${user_send.fullname} vừa bình luận một bài viết của bạn.`,
+          };
+          const notificationCmt = await this.notificationModel.create(dataComment);
+          await this.notificationGateway.sendNotification(notificationCmt, user_receive) 
       }
-    } catch (error) {}
+    } catch (error) {
+      return error;
+    }
   }
 
   //Remove notification
@@ -70,10 +84,10 @@ export class NotificationService {
       await this.notificationModel.deleteOne({
         post_id: post._id,
         user_send_id: user_send._id,
-        type: typeRemoveNotification
+        type: typeRemoveNotification,
       });
     } catch (error) {
-      throw new error
+      throw new error();
     }
   }
 }

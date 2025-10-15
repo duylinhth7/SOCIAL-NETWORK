@@ -67,3 +67,36 @@ export const postCommentApi = async (id, content) => {
         
     }
 }
+
+//Like Post
+export const likePostApi = async (id,) => {
+    try {
+        const response = await fetch(api + `/like/${id}`, {
+            method: "POST",
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response;
+    } catch (error) {
+        return error;
+    }
+}
+
+
+//UnLike Post
+export const unLikePostApi = async (id,) => {
+    try {
+        const response = await fetch(api + `/unlike/${id}`, {
+            method: "DELETE",
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response;
+    } catch (error) {
+        return error;
+    }
+}

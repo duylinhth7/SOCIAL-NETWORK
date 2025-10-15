@@ -81,7 +81,7 @@ export class PostsController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Post('/like/:id')
+  @Delete('/unlike/:id')
   unLikePost(@Req() req: any, @Param('id') id: string) {
     return this.postsService.unLikePost(req.user, id);
   }

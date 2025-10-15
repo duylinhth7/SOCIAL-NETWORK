@@ -5,6 +5,7 @@ import { getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
 import PostImages from "../components/PostImages";
 import { CommentOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined } from "@ant-design/icons";
 import AuthContext from "../contexts/AuthContext";
+import { CommentPostHelper } from "../helpers/Post.helper";
 
 function PostDetail({ postId, onClose }) {
     const params = useParams();
@@ -38,21 +39,9 @@ function PostDetail({ postId, onClose }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         const content = e.target.comment.value;
-        const res = await postCommentApi(post_id, content);
-        if(res.status === 201){
-            const data = await res.json();
-            const newComment = {
-                _id: data._id,
-                content: data.content,
-                createdAt: data.createdAt,
-                likes: data.likes,
-                post_id: data.post_id,
-                updatedAt: data.updatedAt,
-                user_id: user
-            };
-            setComments((prev) => [...prev, newComment])
-        }
-        
+        const newComment = await CommentPostHelper(post._id, content, user);
+        if(newComment) setComments((prev) => [...prev, newComment]);
+        e.target.comment.value = ""
     };
     
 
@@ -60,6 +49,7 @@ function PostDetail({ postId, onClose }) {
         fetchApi();
         fetchApiComment();
     }, [pageComment, post_id]);
+    
 
 
     return (
@@ -110,7 +100,7 @@ function PostDetail({ postId, onClose }) {
                                                         comments.map((item, index) => (
                                                             <div className="py-4">
                                                                 <div className="flex items-center gap-3 " key={index}>
-                                                                    <img className="max-w-8 max-h-8 rounded-full" src={item.user_id.avatar ? item.user_id.avatar : ""} />
+                                                                    <img className="max-w-8 max-h-8 rounded-full" src={item.user_id.avatar || ""} />
                                                                     <div className="font-semibold text-sm">{item.user_id.fullname}</div>
                                                                     <p>{item.content}</p>
                                                                 </div>

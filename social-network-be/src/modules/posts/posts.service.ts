@@ -15,6 +15,7 @@ import { PostsGateway } from './posts.gateway';
 @Injectable()
 export class PostsService {
   constructor(
+    private readonly postsGateway: PostsGateway,
     private readonly uploadService: UploadService,
     @InjectModel(Post.name) private postModel: Model<Post>,
     @InjectModel(Comment.name) private commentModel: Model<Comment>,
@@ -155,7 +156,7 @@ export class PostsService {
       const post = await this.postModel
         .findById(id)
         .populate('user_id', 'avatar fullname');
-      return post;
+      return this.postsGateway.handleLikePost(post, user);
     } catch (error) {
       throw error;
     }
@@ -175,7 +176,7 @@ export class PostsService {
       const post = await this.postModel
         .findById(id)
         .populate('user_id', 'fullname avatar');
-      return post;
+      return this.postsGateway.handleUnLikePost(post, user);
     } catch (error) {
       throw error;
     }
@@ -202,7 +203,9 @@ export class PostsService {
         image: url,
       };
       const newComment = await this.commentModel.create(comment);
-      return newComment;
+      const post = await this.postModel.findById(id);
+      await this.postsGateway.handlePostComment(post, user);
+      return newComment
     } catch (error) {
       throw error;
     }
@@ -230,7 +233,9 @@ export class PostsService {
           post_id: id,
         })
         .limit(limit)
-        .skip(skip).populate("user_id", "fullname avatar");      
+        .skip(skip)
+        .sort({createdAt: -1})
+        .populate("user_id", "fullname avatar");      
       return comments;
     } catch (error) {
       throw error;
