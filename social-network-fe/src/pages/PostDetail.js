@@ -3,16 +3,16 @@ import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
 import PostImages from "../components/PostImages";
-import { CommentOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined } from "@ant-design/icons";
+import { CommentOutlined, DeleteFilled, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined } from "@ant-design/icons";
 import AuthContext from "../contexts/AuthContext";
-import { CommentPostHelper } from "../helpers/Post.helper";
+import { CommentPostHelper, DeleteComment } from "../helpers/Post.helper";
 
 function PostDetail({ postId, onClose }) {
     const params = useParams();
     const post_id = postId || params.id; // hỗ trợ cả từ prop hoặc URL
     const [post, setPost] = useState(null);
     const user_id = localStorage.getItem("user_id")
-    const {user} = useContext(AuthContext)
+    const { user } = useContext(AuthContext)
 
     // Comment
     const limit_comment = 5;
@@ -40,16 +40,23 @@ function PostDetail({ postId, onClose }) {
         e.preventDefault();
         const content = e.target.comment.value;
         const newComment = await CommentPostHelper(post._id, content, user);
-        if(newComment) setComments((prev) => [...prev, newComment]);
+        if (newComment) setComments((prev) => [...prev, newComment]);
         e.target.comment.value = ""
     };
-    
+
+    //Delete Comment
+    const handleDeleteComment = async (id) => {
+        const res = await DeleteComment(id);
+        if(res){
+            setComments((prev) => prev.filter(comment => comment._id !== id));
+        }
+    }
 
     useEffect(() => {
         fetchApi();
         fetchApiComment();
     }, [pageComment, post_id]);
-    
+
 
 
     return (
@@ -98,15 +105,22 @@ function PostDetail({ postId, onClose }) {
                                                 <div className="pb-5">
                                                     {
                                                         comments.map((item, index) => (
-                                                            <div className="py-4">
-                                                                <div className="flex items-center gap-3 " key={index}>
+                                                            <div className="py-4" key={index}>
+                                                                <div className="flex items-center gap-3 " >
                                                                     <img className="max-w-8 max-h-8 rounded-full" src={item.user_id.avatar || ""} />
-                                                                    <div className="font-semibold text-sm">{item.user_id.fullname}</div>
-                                                                    <p>{item.content}</p>
+                                                                    <div className="font-semibold text-sm">{item.user_id.fullname === user.fullname ? "Bạn" : item.user_id.fullname}</div>
+                                                                    <p className="max-w-[350px] break-words">{item.content}</p>
                                                                 </div>
-                                                                <span className="text-xs text-gray-500 pl-10">
-                                                                {new Date(item.createdAt).toLocaleString()}
-                                                                </span>
+                                                                <div className="flex justify-between items-center pt-2">
+                                                                    <span className="text-xs text-gray-500 pl-10">
+                                                                        {new Date(item.createdAt).toLocaleString()}
+                                                                    </span>
+                                                                    {
+                                                                        item.user_id._id === user._id ? (<div className="text-xs text-red-600 cursor-pointer"
+                                                                        onClick={() => {handleDeleteComment(item._id)}}
+                                                                        ><DeleteFilled /></div>) : (<></>)
+                                                                    }
+                                                                </div>
                                                             </div>
                                                         ))
                                                     }
@@ -114,7 +128,7 @@ function PostDetail({ postId, onClose }) {
                                                 </div>
                                             </>
                                         ) : (<>
-                                        <div className="font-bold text-center pt-10">KHÔNG CÓ COMMENT</div>
+                                            <div className="font-bold text-center pt-10">KHÔNG CÓ COMMENT</div>
                                         </>)
                                     }
                                 </div>
@@ -151,7 +165,8 @@ function PostDetail({ postId, onClose }) {
                                         <div className="font-bold">{post.likes.length} lượt thích</div>
                                         <span className="text-xs text-gray-500">
                                             Ngày đăng -
-                                            {new Date(post.createdAt).toLocaleString()}</span>
+                                            {new Date(post.createdAt).toLocaleString()}
+                                        </span>
                                     </div>
                                     <form className="pt-3" onSubmit={handleSubmit}>
                                         <input required id="comment" name="comment" placeholder="Thêm bình luận..." className="w-[90%] border-none outline-none" />

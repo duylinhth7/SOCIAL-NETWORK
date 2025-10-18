@@ -1,4 +1,4 @@
-import { likePostApi, postCommentApi, unLikePostApi } from "../api/posts.api"
+import { deleteCommentApi, likePostApi, postCommentApi, unLikePostApi } from "../api/posts.api"
 
 //Like
 export const LikePostHelper = async (id) => {
@@ -38,5 +38,13 @@ export const CommentPostHelper = async (id, content, user) => {
         }
     } catch (error) {
         return error
+    }
+}
+
+//Delete Comment
+export const DeleteComment = async (id) => {
+    const response = await deleteCommentApi(id);
+    if(response.status === 200){
+        return true;
     }
 }

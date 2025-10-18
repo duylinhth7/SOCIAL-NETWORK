@@ -12,7 +12,7 @@ import AuthContext from "../contexts/AuthContext";
 import socket from "../socket";
 import { motion, AnimatePresence } from "framer-motion";
 import PostDetail from "../pages/PostDetail"; // 👈 import thêm dòng này
-import { LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
+import { CommentPostHelper, LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
 
 function Feed() {
   const { user } = useContext(AuthContext);
@@ -58,8 +58,9 @@ function Feed() {
   // Comment
   const handleSubmitComment = async (post_id, e) => {
     e.preventDefault();
-    const value = e.target.comment.value;
-    console.log(post_id, value);
+    const content = e.target.comment.value;
+    CommentPostHelper(post_id, content, user);
+    e.target.comment.value = ""
   };
 
 
@@ -99,7 +100,7 @@ function Feed() {
                     }
                   />
                   <div className="text-nowrap font-medium">
-                    {item.user_id.fullname}
+                    {item.user_id.fullname === user.fullname ? "Bạn" : item.user_id.fullname}
                   </div>
                   <div className="text-sm">
                     {new Date(item.createdAt).toLocaleDateString("vi-VN", {

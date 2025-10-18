@@ -60,11 +60,11 @@ export const postCommentApi = async (id, content) => {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`
             },
-            body: JSON.stringify({content})
+            body: JSON.stringify({ content })
         });
         return response;
     } catch (error) {
-        
+
     }
 }
 
@@ -86,9 +86,25 @@ export const likePostApi = async (id,) => {
 
 
 //UnLike Post
-export const unLikePostApi = async (id,) => {
+export const unLikePostApi = async (id) => {
     try {
         const response = await fetch(api + `/unlike/${id}`, {
+            method: "DELETE",
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response;
+    } catch (error) {
+        return error;
+    }
+}
+
+//Delete comment
+export const deleteCommentApi = async (id) => {
+    try {
+        const response = await fetch(api + `/comment/delete/${id}`, {
             method: "DELETE",
             headers: {
                 'Content-Type': 'application/json',
