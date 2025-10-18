@@ -12,6 +12,7 @@ import socket from './socket';
 import { useEffect } from 'react';
 import Notification from './pages/Notification';
 import PostDetail from './pages/PostDetail';
+import Profile from './pages/Profile';
 
 function App() {
   useEffect(() => {
@@ -33,6 +34,7 @@ function App() {
           <Route path='/reset-password' element={<ResetPassword />} />
           <Route path='/notification' element={<Notification />} />
           <Route path='/post/:id' element={<PostDetail />} />
+          <Route path='/profile/:id' element={<Profile />} />
         </Route>
       </Routes>
     </>

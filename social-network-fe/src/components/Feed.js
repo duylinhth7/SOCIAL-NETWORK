@@ -21,7 +21,7 @@ function Feed() {
   const [hasMore, setHasMore] = useState(true);
   const limit = 3;
 
-  const [selectedPostId, setSelectedPostId] = useState(null); // 👈 state cho popup
+  const [selectedPostId, setSelectedPostId] = useState(null); // state cho popup
 
   const fetchApi = async () => {
     try {
@@ -80,6 +80,11 @@ function Feed() {
     );
   });
 
+  //Open post detail
+  const openPostDetail = async (id) => {
+    setSelectedPostId(id);
+  }
+
   return (
     <>
       <div className="max-w-xl mx-auto">
@@ -115,7 +120,7 @@ function Feed() {
                 {/* Ảnh post */}
                 <div
                   className="cursor-pointer"
-                  onClick={() => setSelectedPostId(item._id)} // 👈 click show popup
+                  onClick={() => openPostDetail(item._id)} // click show popup
                 >
                   {item.images.length > 0 && (
                     <PostImages images={item.images} />

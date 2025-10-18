@@ -3,8 +3,9 @@ import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
 import PostImages from "../components/PostImages";
-import { CommentOutlined, DeleteFilled, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined } from "@ant-design/icons";
+import { CommentOutlined, DeleteFilled, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, SmileOutlined } from "@ant-design/icons";
 import AuthContext from "../contexts/AuthContext";
+import EmojiPicker from 'emoji-picker-react';
 import { CommentPostHelper, DeleteComment } from "../helpers/Post.helper";
 
 function PostDetail({ postId, onClose }) {
@@ -19,6 +20,8 @@ function PostDetail({ postId, onClose }) {
     const [pageComment, setPageComment] = useState(1);
     const [comments, setComments] = useState([]);
     const [hasMore, setHasMore] = useState(true);
+    const [openEmotion, setOpenEmotion] = useState(false);
+    const [contentComment, setContentComment] = useState('')
 
     // Fetch API
     const fetchApi = async () => {
@@ -38,18 +41,25 @@ function PostDetail({ postId, onClose }) {
     //Submit comment
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const content = e.target.comment.value;
+        const content = contentComment;
         const newComment = await CommentPostHelper(post._id, content, user);
         if (newComment) setComments((prev) => [...prev, newComment]);
-        e.target.comment.value = ""
+        setContentComment("");
+        setOpenEmotion(false)
     };
 
     //Delete Comment
     const handleDeleteComment = async (id) => {
         const res = await DeleteComment(id);
-        if(res){
+        if (res) {
             setComments((prev) => prev.filter(comment => comment._id !== id));
         }
+    }
+
+    // handleEmotion
+    const handleEmotion = (e) => {
+        const emoji = e.emoji;
+        setContentComment(prev => prev + emoji)
     }
 
     useEffect(() => {
@@ -117,7 +127,7 @@ function PostDetail({ postId, onClose }) {
                                                                     </span>
                                                                     {
                                                                         item.user_id._id === user._id ? (<div className="text-xs text-red-600 cursor-pointer"
-                                                                        onClick={() => {handleDeleteComment(item._id)}}
+                                                                            onClick={() => { handleDeleteComment(item._id) }}
                                                                         ><DeleteFilled /></div>) : (<></>)
                                                                     }
                                                                 </div>
@@ -168,11 +178,13 @@ function PostDetail({ postId, onClose }) {
                                             {new Date(post.createdAt).toLocaleString()}
                                         </span>
                                     </div>
-                                    <form className="pt-3" onSubmit={handleSubmit}>
-                                        <input required id="comment" name="comment" placeholder="Thêm bình luận..." className="w-[90%] border-none outline-none" />
+                                    <form className="pt-3 flex justify-between pr-4" onSubmit={handleSubmit}>
+                                        <span className="text-2xl" onClick={() => {setOpenEmotion(!openEmotion)}}><SmileOutlined /></span>
+                                        <input required id="comment" name="comment" placeholder="Thêm bình luận..." className="w-[80%] border-none outline-none" value={contentComment} onChange={(e) => {setContentComment(e.target.value)}} />
                                         <button className="text-blue-500 font-semibold">Gửi</button>
                                     </form>
                                 </div>
+                                <div><EmojiPicker onEmojiClick={(e) => {handleEmotion(e)}} open={openEmotion} width={300} className="absolute bottom-[50px]"/></div>
                             </div>
                         </div>
                     </motion.div>

@@ -62,13 +62,13 @@ function NavigationSidebar() {
 
         {user ? (
           <>
-            <div className="my-10 flex items-center gap-2 cursor-pointer">
+            <div className="my-10 flex items-center gap-2 cursor-pointer" onClick={() => {nav(`/profile/${user._id}`)}}>
               <div className="w-7 h-7">
                 <img
                   className="rounded-full object-cover w-full h-full"
-                  src="https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"
+                  src={user.avatar || "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"}
                   alt="avatar"
-                />
+                />  
               </div>
               <span className="font-normal text-lg">Trang cá nhân</span>
             </div>
