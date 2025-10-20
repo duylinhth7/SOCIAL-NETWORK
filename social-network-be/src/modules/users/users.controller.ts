@@ -33,12 +33,13 @@ export class UsersController {
 
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('avatar'))
-  @Patch('/update/:id')
+  @Patch('/update')
   updateUser(
     @UploadedFile() avatar: Express.Multer.File,
     @Req() req: any,
     @Body() data: UpdateUserDto,
   ) {
+    
     data["avatar"] = avatar
     return this.usersService.updateUser(req.user, data);
   }

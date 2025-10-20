@@ -1,12 +1,13 @@
 import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
+import { deletePostApi, getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
 import PostImages from "../components/PostImages";
-import { CommentOutlined, DeleteFilled, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, SmileOutlined } from "@ant-design/icons";
+import { CommentOutlined, DeleteFilled, EllipsisOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, SmileOutlined } from "@ant-design/icons";
 import AuthContext from "../contexts/AuthContext";
 import EmojiPicker from 'emoji-picker-react';
 import { CommentPostHelper, DeleteComment } from "../helpers/Post.helper";
+import { Dropdown, Space } from "antd";
 
 function PostDetail({ postId, onClose }) {
     const params = useParams();
@@ -62,11 +63,47 @@ function PostDetail({ postId, onClose }) {
         setContentComment(prev => prev + emoji)
     }
 
+    //Fetch
     useEffect(() => {
         fetchApi();
         fetchApiComment();
     }, [pageComment, post_id]);
 
+    //Fetch Api Delete Post
+    const handleDeletePost = async () => {
+        const res = await deletePostApi(post_id);
+
+        if(res.acknowledged){
+            onClose()
+        }
+        
+    }
+
+    const items = [
+        {
+            key: '1',
+            label: 'Tùy chọn bài viết',
+            disabled: true,
+        },
+        {
+            type: 'divider',
+        },
+        {
+            key: '2',
+            label: 'Xóa bài viết',
+            extra: <DeleteFilled style={{ color: "red" }} />,
+            onClick: () => {handleDeletePost()  }
+        },
+        {
+            key: '3',
+            label: 'Billing',
+        },
+        {
+            key: '4',
+            label: 'Settings',
+            extra: '⌘S',
+        },
+    ];
 
 
     return (
@@ -102,9 +139,21 @@ function PostDetail({ postId, onClose }) {
 
                             {/* Cột bên phải */}
                             <div className="relative flex flex-col h-[600px]">
-                                <div className="py-5 flex items-center gap-4 border-b">
+                                <div className="py-5 flex items-center gap-4 border-b relative">
                                     <img className="max-w-8 max-h-8 rounded-full" src={post.user_id.avatar ? post.user_id.avatar : ""} />
                                     <div className="font-semibold">{post.user_id.fullname}</div>
+
+                                    {/*Phần option bài post*/}
+                                    {
+                                        user_id === post.user_id._id ? (<>
+                                            <div className="absolute right-10 font-bold text-2xl cursor-pointer">
+                                                <Dropdown menu={{ items }}>
+                                                    <Space><EllipsisOutlined /></Space>
+                                                </Dropdown>
+                                            </div>
+                                        </>) : (<></>)
+                                    }
+
                                 </div>
 
                                 {/* Phần comment */}
@@ -138,7 +187,25 @@ function PostDetail({ postId, onClose }) {
                                                 </div>
                                             </>
                                         ) : (<>
-                                            <div className="font-bold text-center pt-10">KHÔNG CÓ COMMENT</div>
+                                            <div className="flex flex-col items-center justify-center py-10 text-gray-400">
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    className="h-12 w-12 mb-3"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke="currentColor"
+                                                    strokeWidth={2}
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.77 9.77 0 01-4-.84L3 20l1.84-5.16A7.963 7.963 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                                                    />
+                                                </svg>
+                                                <p className="text-lg font-semibold">Chưa có bình luận nào</p>
+                                                <p className="text-sm text-gray-500">Hãy là người đầu tiên để lại bình luận!</p>
+                                            </div>
+
                                         </>)
                                     }
                                 </div>
@@ -179,18 +246,19 @@ function PostDetail({ postId, onClose }) {
                                         </span>
                                     </div>
                                     <form className="pt-3 flex justify-between pr-4" onSubmit={handleSubmit}>
-                                        <span className="text-2xl" onClick={() => {setOpenEmotion(!openEmotion)}}><SmileOutlined /></span>
-                                        <input required id="comment" name="comment" placeholder="Thêm bình luận..." className="w-[80%] border-none outline-none" value={contentComment} onChange={(e) => {setContentComment(e.target.value)}} />
+                                        <span className="text-2xl" onClick={() => { setOpenEmotion(!openEmotion) }}><SmileOutlined /></span>
+                                        <input required id="comment" name="comment" placeholder="Thêm bình luận..." className="w-[80%] border-none outline-none" value={contentComment} onChange={(e) => { setContentComment(e.target.value) }} />
                                         <button className="text-blue-500 font-semibold">Gửi</button>
                                     </form>
                                 </div>
-                                <div><EmojiPicker onEmojiClick={(e) => {handleEmotion(e)}} open={openEmotion} width={300} className="absolute bottom-[50px]"/></div>
+                                <div className="absolute bottom-[50px]"><EmojiPicker onEmojiClick={(e) => { handleEmotion(e) }} open={openEmotion} width={300} /></div>
                             </div>
                         </div>
                     </motion.div>
                 </motion.div>
-            )}
-        </AnimatePresence>
+            )
+            }
+        </AnimatePresence >
     );
 }
 

@@ -1,8 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import AuthContext from "../contexts/AuthContext";
 import { getFollowingsApi } from "../api/users.api";
+import { useNavigate } from "react-router-dom";
+import { EyeFilled } from "@ant-design/icons";
 
 function RightSidebar() {
+    const nav = useNavigate();
     const [followings, setFollowings] = useState([]);
     const { user } = useContext(AuthContext);
     const fetchApi = async () => {
@@ -23,7 +26,7 @@ function RightSidebar() {
                                     <img className="max-w-10 max-h-10 object-cover rounded-full" src={user.avatar ? user.avatar : ""} />
                                     <h3 className="font-bold">{user.fullname}</h3>
                                 </div>
-                                <button className="text-blue-500">View</button>
+                                <button className="text-blue-500" onClick={() => {nav(`/profile/${user._id}`)}}><EyeFilled /></button>
                             </div>
                             <div className="flex justify-between">
                                 <div className="py-5 text-gray-500 font-bold text-sm italic">Danh sách người theo dõi</div>
@@ -39,7 +42,7 @@ function RightSidebar() {
                                                         <img className="max-w-10 max-h-10 object-cover rounded-full" src={item.avatar ? item.avatar : ""} />
                                                         <h3 className="font-bold">{item.fullname}</h3>
                                                     </div>
-                                                    <button className="text-blue-500">View</button>
+                                                    <button className="text-blue-500" onClick={() => {nav(`/profile/${item._id}`)}}><EyeFilled /></button>
                                                 </div>
                                             ))
                                         }

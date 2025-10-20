@@ -1,4 +1,4 @@
-import { IsString } from "class-validator";
+import { IsOptional, IsString } from "class-validator";
 
 export class CreatePostDto {
 
@@ -7,6 +7,9 @@ export class CreatePostDto {
 
     @IsString({message: "Vui lòng chọn chế độ hiển thị"})
     visibility: string;
+
+     @IsOptional()
+    images?: any;
 
     [key: string]: any; 
 

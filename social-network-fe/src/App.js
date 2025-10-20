@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import Notification from './pages/Notification';
 import PostDetail from './pages/PostDetail';
 import Profile from './pages/Profile';
+import EditProfile from './pages/EditProfile';
 
 function App() {
   useEffect(() => {
@@ -35,6 +36,7 @@ function App() {
           <Route path='/notification' element={<Notification />} />
           <Route path='/post/:id' element={<PostDetail />} />
           <Route path='/profile/:id' element={<Profile />} />
+          <Route path='/edit-profile' element={<EditProfile />} />
         </Route>
       </Routes>
     </>

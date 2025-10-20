@@ -25,12 +25,11 @@ export class UsersService {
   }
 
   async findById(id: string) {
-    console.log(id)
-    // const user = await this.userModel.findOne({ _id: id }).select('-password');
-    // if (!user) {
-    //   throw new NotFoundException('Không tìm thấy user hợp lệ!');
-    // }
-    // return user;
+    const user = await this.userModel.findOne({ _id: id }).select('-password');
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy user hợp lệ!');
+    }
+    return user;
   }
 
   async updateUser(user: any, data: UpdateAuthDto) {

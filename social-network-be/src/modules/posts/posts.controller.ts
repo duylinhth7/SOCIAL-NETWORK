@@ -23,6 +23,7 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
+  //CREATE POST
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FilesInterceptor('images'))
   @Post('/create')
@@ -31,12 +32,15 @@ export class PostsController {
     @UploadedFiles() images: Express.Multer.File,
     @Body() data: CreatePostDto,
   ) {
+    console.log(images);
+
     if (images) {
       data['images'] = images;
     }
     return this.postsService.createPost(req.user, data);
   }
 
+  //GET POST FEED
   @UseGuards(JwtAuthGuard)
   @Get('/feed')
   // type dùng để xem lấy ở feed thì public, còn trong prf của chính user đó thì lấy all
@@ -49,12 +53,26 @@ export class PostsController {
     return this.postsService.getPostFeed(req.user, page, limit, type);
   }
 
+  //GET POST DETAIL
   @UseGuards(JwtAuthGuard)
   @Get('/:id')
   getPostDetail(@Req() req: any, @Param('id') id: string) {
     return this.postsService.getPostDetail(req.user, id);
   }
 
+  //GET ALL POST IN PROFILE
+  @UseGuards(JwtAuthGuard)
+  @Get('/profile/:user_id')
+  getPostInProfile(
+    @Param('user_id') user_id: string,
+    @Req() req: any,
+    @Query('page') page: number,
+    @Query('limit') limit: number
+  ) {
+    return this.postsService.getPostInProfile(user_id, req.user, page, limit);
+  }
+
+  //UPDATE (EDIT) POST
   @UseInterceptors(FilesInterceptor('images'))
   @UseGuards(JwtAuthGuard)
   @Patch('/update/:id')
@@ -68,24 +86,28 @@ export class PostsController {
     return this.postsService.updatePost(req.user, id, data);
   }
 
+  //DELETE POST
   @UseGuards(JwtAuthGuard)
   @Delete('/delete/:id')
   deletePost(@Req() req: any, @Param('id') id: string) {
     return this.postsService.deletePost(req.user, id);
   }
 
+  //LIKE POST
   @UseGuards(JwtAuthGuard)
   @Post('/like/:id')
   likePost(@Req() req: any, @Param('id') id: string) {
     return this.postsService.likePost(req.user, id);
   }
 
+  //UNLIKE POST
   @UseGuards(JwtAuthGuard)
   @Delete('/unlike/:id')
   unLikePost(@Req() req: any, @Param('id') id: string) {
     return this.postsService.unLikePost(req.user, id);
   }
 
+  //COMMENT POST
   @UseInterceptors(FileInterceptor('image'))
   @UseGuards(JwtAuthGuard)
   @Post('/comment/:id')
@@ -98,6 +120,7 @@ export class PostsController {
     return this.postsService.commentPost(req.user, id, data, image);
   }
 
+  //DELETE COMMENT
   @UseGuards(JwtAuthGuard)
   @Delete('/comment/delete/:id')
   deleteComment(@Req() req: any, @Param('id') id: string) {
@@ -106,7 +129,11 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Get('/comment/:id')
-  getAllComment( @Param('id') id: string, @Query("limit") limit:number, @Query("page") page:number) {
+  getAllComment(
+    @Param('id') id: string,
+    @Query('limit') limit: number,
+    @Query('page') page: number,
+  ) {
     return this.postsService.getAllComment(id, limit, page);
   }
 }

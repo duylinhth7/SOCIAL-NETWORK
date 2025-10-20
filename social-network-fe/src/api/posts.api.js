@@ -1,6 +1,32 @@
 const api = "http://localhost:3000/posts";
 const token = localStorage.getItem("access_token");
 
+//Create Post
+export const createPostApi = async (postData) => {
+    try {
+        const formData = new FormData();
+        formData.append("content", postData.content);
+        formData.append("visibility", postData.visibility);
+        // gửi tất cả file
+        postData.images.forEach(file => {
+            formData.append("images", file.file);
+        });
+
+        const response = await fetch(api + `/create`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+
+            body: formData
+        });
+        const data = await response.json();
+        return data;
+    } catch (error) {
+
+    }
+}
+
 //get post
 export const getPostsApi = async (page, limit, type) => {
     try {
@@ -14,6 +40,22 @@ export const getPostsApi = async (page, limit, type) => {
         return await response.json();
     } catch (error) {
         return error;
+    }
+}
+
+//Get post in Profile
+export const getPostInProfileApi = async (user_id, limit, page) => {
+    try {
+        const response = await fetch(api + `/profile/${user_id}?limit=${limit}&page=${page}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response;
+    } catch (error) {
+        return error
     }
 }
 
@@ -114,5 +156,21 @@ export const deleteCommentApi = async (id) => {
         return response;
     } catch (error) {
         return error;
+    }
+}
+
+//Delete Post
+export const deletePostApi = async (id) => {
+    try {
+        const response = await fetch(api + `/delete/${id}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return await response.json();
+    } catch (error) {
+        return error
     }
 }

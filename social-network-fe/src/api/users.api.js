@@ -15,3 +15,39 @@ export const getFollowingsApi = async () => {
         return error;
     }
 }
+
+//Profile Api
+export const getProfileApi = async (id) => {
+    try {
+        const response = await fetch(api + `/profile/${id}`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response;
+    } catch (error) {
+        return error
+    }
+}
+
+//Update Profile
+export const updateProfileApi = async (data) => {
+    try {
+        let formData = new FormData();
+        formData.append("fullname", data.fullname);
+        formData.append("description", data.description);
+        formData.append("avatar", data.avatar);
+        const response = await fetch(api + "/update", {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            body: formData
+        });
+        return response;
+    } catch (error) {
+        return error;
+    }
+}

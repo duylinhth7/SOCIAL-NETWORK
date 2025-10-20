@@ -24,7 +24,7 @@ export class PostsService {
   //Create Post
   async createPost(user: any, data: CreatePostDto) {
     try {
-      data['user_id'] = user._id;
+      data['user_id'] = user._id.toString();
       let urls: any = [];
       if (data.images.length) {
         urls = await this.uploadService.uploadFiles(data.images);
@@ -33,7 +33,7 @@ export class PostsService {
       const newPost = await this.postModel.create(data);
       return newPost;
     } catch (error) {
-      console.log('Lỗi!');
+      return error;
     }
   }
 
@@ -84,24 +84,62 @@ export class PostsService {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('ID bài viết không hợp lệ');
       }
-      const postDetail = await this.postModel.findOne({
-        $or: [
-          {
-            _id: id,
-            visibility: 'public',
-          },
-          {
-            _id: id,
-            user_id: user.id,
-          },
-        ],
-      }).populate("user_id", "fullname avatar");
+      const postDetail = await this.postModel
+        .findOne({
+          $or: [
+            {
+              _id: id,
+              visibility: 'public',
+            },
+            {
+              _id: id,
+              user_id: user.id,
+            },
+          ],
+        })
+        .populate('user_id', 'fullname avatar');
       if (!postDetail) {
         throw new NotFoundException('Không tìm thấy bài viết hợp lệ');
       }
       return postDetail;
     } catch (error) {
       throw error;
+    }
+  }
+
+  //GET ALL POST IN PROFILE
+  async getPostInProfile(
+    user_id: string,
+    user: any,
+    page: number,
+    limit: number,
+  ) {
+    try {
+      const skip = (page - 1) * limit;
+      let posts: any = [];
+
+      //Nếu là chính chủ user thì lấy cả bài private còn ngược lại thì chỉ lấy public;
+      if (user._id === user_id) {
+        posts = await this.postModel
+          .find({
+            user_id: user_id,
+          })
+          .limit(limit)
+          .skip(skip)
+          .sort({ createdAt: -1 });
+      } else {
+        posts = await this.postModel
+          .find({
+            user_id: user_id,
+            visibility: 'public',
+          })
+          .limit(limit)
+          .skip(skip)
+          .sort({ createdAt: -1 });
+      }
+      return posts;
+    } catch (error) {
+      return error;
     }
   }
 
@@ -205,7 +243,7 @@ export class PostsService {
       const newComment = await this.commentModel.create(comment);
       const post = await this.postModel.findById(id);
       await this.postsGateway.handlePostComment(post, user);
-      return newComment
+      return newComment;
     } catch (error) {
       throw error;
     }
@@ -234,8 +272,8 @@ export class PostsService {
         })
         .limit(limit)
         .skip(skip)
-        .sort({createdAt: -1})
-        .populate("user_id", "fullname avatar");      
+        .sort({ createdAt: -1 })
+        .populate('user_id', 'fullname avatar');
       return comments;
     } catch (error) {
       throw error;
