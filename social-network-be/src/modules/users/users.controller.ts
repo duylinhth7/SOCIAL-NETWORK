@@ -40,7 +40,8 @@ export class UsersController {
     @Body() data: UpdateUserDto,
   ) {
     
-    data["avatar"] = avatar
+    
+    if(avatar) data["avatar"] = avatar
     return this.usersService.updateUser(req.user, data);
   }
 

@@ -1,13 +1,14 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { deletePostApi, getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
 import PostImages from "../components/PostImages";
-import { CommentOutlined, DeleteFilled, EllipsisOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, SmileOutlined } from "@ant-design/icons";
+import { CommentOutlined, DeleteFilled, EditFilled, EllipsisOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, SmileOutlined } from "@ant-design/icons";
 import AuthContext from "../contexts/AuthContext";
 import EmojiPicker from 'emoji-picker-react';
-import { CommentPostHelper, DeleteComment } from "../helpers/Post.helper";
+import { CommentPostHelper, DeleteComment, LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
 import { Dropdown, Space } from "antd";
+import socket from "../socket";
 
 function PostDetail({ postId, onClose }) {
     const params = useParams();
@@ -23,6 +24,8 @@ function PostDetail({ postId, onClose }) {
     const [hasMore, setHasMore] = useState(true);
     const [openEmotion, setOpenEmotion] = useState(false);
     const [contentComment, setContentComment] = useState('')
+    const [trigger, setStrigger] = useState(true);
+    const nav = useNavigate();
 
     // Fetch API
     const fetchApi = async () => {
@@ -67,43 +70,45 @@ function PostDetail({ postId, onClose }) {
     useEffect(() => {
         fetchApi();
         fetchApiComment();
-    }, [pageComment, post_id]);
+    }, [pageComment, post_id, trigger]);
 
     //Fetch Api Delete Post
     const handleDeletePost = async () => {
         const res = await deletePostApi(post_id);
 
-        if(res.acknowledged){
+        if (res.acknowledged) {
             onClose()
         }
-        
+
     }
 
     const items = [
         {
             key: '1',
-            label: 'Tùy chọn bài viết',
+            label: <b><i>Tùy chọn bài viết</i></b>,
             disabled: true,
         },
         {
-            type: 'divider',
-        },
-        {
             key: '2',
-            label: 'Xóa bài viết',
+            label: <b>Xóa bài viết</b>,
             extra: <DeleteFilled style={{ color: "red" }} />,
-            onClick: () => {handleDeletePost()  }
+            onClick: () => { handleDeletePost() }
         },
         {
             key: '3',
-            label: 'Billing',
-        },
-        {
-            key: '4',
-            label: 'Settings',
-            extra: '⌘S',
-        },
+            label: <b>Chỉnh sửa bài viết</b>,
+            extra: <EditFilled style={{color: "blue"}} />
+        }
     ];
+
+    //Socket like
+    socket.on("SERVER_RETURN_LIKE", (dataServer) => {
+        setStrigger(!trigger)
+    });
+
+    socket.on("SERVER_RETURN_UNLIKE", (dataServer) => {
+        setStrigger(!trigger)
+    });
 
 
     return (
@@ -140,7 +145,7 @@ function PostDetail({ postId, onClose }) {
                             {/* Cột bên phải */}
                             <div className="relative flex flex-col h-[600px]">
                                 <div className="py-5 flex items-center gap-4 border-b relative">
-                                    <img className="max-w-8 max-h-8 rounded-full" src={post.user_id.avatar ? post.user_id.avatar : ""} />
+                                    <img className="w-8 h-8 rounded-full object-cover" src={post.user_id.avatar ? post.user_id.avatar : ""} />
                                     <div className="font-semibold">{post.user_id.fullname}</div>
 
                                     {/*Phần option bài post*/}
@@ -165,8 +170,8 @@ function PostDetail({ postId, onClose }) {
                                                     {
                                                         comments.map((item, index) => (
                                                             <div className="py-4" key={index}>
-                                                                <div className="flex items-center gap-3 " >
-                                                                    <img className="max-w-8 max-h-8 rounded-full" src={item.user_id.avatar || ""} />
+                                                                <div className="flex items-center gap-3 cursor-pointer " onClick={() => nav(`/profile/${item.user_id._id}`, onClose())} >
+                                                                    <img className="w-8 h-8 rounded-full object-cover" src={item.user_id.avatar || ""} />
                                                                     <div className="font-semibold text-sm">{item.user_id.fullname === user.fullname ? "Bạn" : item.user_id.fullname}</div>
                                                                     <p className="max-w-[350px] break-words">{item.content}</p>
                                                                 </div>
@@ -217,12 +222,18 @@ function PostDetail({ postId, onClose }) {
                                     <div className="text-2xl pb-3">
                                         {post.likes.includes(user_id) ? (
                                             <span
+                                                onClick={() => {
+                                                    UnLikePostHelper(post_id);
+                                                }}
                                                 className="cursor-pointer text-red-500 "
                                             >
                                                 <HeartFilled />
                                             </span>
                                         ) : (
                                             <span
+                                                onClick={() => {
+                                                    LikePostHelper(post_id);
+                                                }}
                                                 className="cursor-pointer text-2xl"
                                             >
                                                 <HeartOutlined />

@@ -20,7 +20,7 @@ export class NotificationService {
       const user_id: string = user._id;
       const notifications = await this.notificationModel.find({
         user_id: user_id,
-      });
+      }).sort({createdAt: -1});
       return notifications;
     } catch (error) {
       throw error;
@@ -37,6 +37,7 @@ export class NotificationService {
       enum type {
         LIKE = 'like',
         COMMENT = 'comment',
+        FOLLOW = "follow"
         //....
       }
       const user_receive: string = post.user_id._id;
@@ -60,21 +61,34 @@ export class NotificationService {
 
         case type.COMMENT:
           const dataComment = {
-            user_id: user_receive,
+            user_id: post.user_id,
             user_send_id: user_send._id,
             post_id: post_id,
             type: type.COMMENT,
             message: `${user_send.fullname} vừa bình luận một bài viết của bạn.`,
           };
           const notificationCmt = await this.notificationModel.create(dataComment);
-          await this.notificationGateway.sendNotification(notificationCmt, user_receive) 
+          await this.notificationGateway.sendNotification(notificationCmt, dataComment.user_id);
+          break;
+
+        case type.FOLLOW:
+          const dataFollow = {
+            user_id: post.user_id,
+            user_send_id: user_send._id,
+            type: type.LIKE,
+            message: `${user_send.fullname} vừa mới theo dõi bạn!.`,
+          }
+          const notificationFollow = await this.notificationModel.create(dataFollow);
+          await this.notificationGateway.sendNotification(notificationFollow, dataFollow.user_id);
+          break;
+
       }
     } catch (error) {
       return error;
     }
   }
 
-  //Remove notification
+  //Remove notification - Dùng tạm, cần fix lại
   async removeNotification(
     post: any,
     user_send: any,
@@ -88,6 +102,17 @@ export class NotificationService {
       });
     } catch (error) {
       throw new error();
+    }
+  }
+
+  //Delete Notification
+  async deleteNotification(id:string){
+    try {
+      return await this.notificationModel.deleteOne({
+        _id: id
+      });
+    } catch (error) {
+      return error;
     }
   }
 }

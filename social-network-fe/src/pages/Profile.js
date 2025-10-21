@@ -6,14 +6,16 @@ import { getProfileApi } from "../api/users.api";
 import { AnimatePresence } from "framer-motion";
 import CreatPost from "../components/CreatPost";
 import AllPostProfile from "../components/AllPostProfile";
+import { FollowHelper, UnFollowHelper } from "../helpers/Follow.helper";
 
 function Profile() {
     const myId = localStorage.getItem("user_id");
-    const { user } = useContext(AuthContext);
+    const { user, setUser } = useContext(AuthContext);
     const [userProfile, setUserProfile] = useState(null);
     const params = useParams();
     const nav = useNavigate();
     const user_id = params.id;
+    const [trigger, setTrigger] = useState(true)
 
     //Open New Post
     const [openNewPost, setOpenNewPost] = useState(false);
@@ -32,16 +34,48 @@ function Profile() {
 
     }
     //ENd fetch API
+
+    //Handle Follow & Unfollow
+    const handleFollow = async () => {
+        const status = await FollowHelper(user_id);
+        if (status) {
+            setTrigger(!trigger);
+            setUser((prev) => ({
+                ...prev,
+                followings: [...prev.followings, user_id],
+            }));
+        }
+    };
+
+    const handleUnFollow = async () => {
+        const status = await UnFollowHelper(user_id);
+        if (status) {
+            setTrigger(!trigger);
+            setUser((prev) => ({
+                ...prev,
+                followings: prev.followings.filter(id => id !== user_id),
+            }));
+        }
+    };
+
+
     useEffect(() => {
         fetchApi();
-    }, [user_id]);
+    }, [user_id, trigger]);
 
     if (!userProfile) return <Loading />;
     return (
         <>
             <div className="pt-14 flex justify-center flex-col items-center">
                 <div className="flex items-center gap-10">
-                    <img className="max-w-36 max-h-36 rounded-full" src={userProfile.avatar || ""} />
+                    <div className="relative w-36 h-36 rounded-full p-[3px] bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 via-indigo-500 to-purple-500">
+                        <img
+                            className="w-full h-full rounded-full object-cover border-4 border-white"
+                            src={userProfile.avatar || "https://via.placeholder.com/150"}
+                            alt="avatar"
+                        />
+                    </div>
+
                     <div>
                         <div className="text-2xl font-semibold py-2">{userProfile.fullname}</div>
                         <i className="text-gray-600 py-2">{userProfile.email}</i>
@@ -57,15 +91,17 @@ function Profile() {
                         <>
                             <div className="flex justify-between gap-3 pt-3">
                                 <button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => nav("/edit-profile")}>Chỉnh sửa trang cá nhân</button>
-                                <button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => {setOpenNewPost(true)}}>Đăng bài mới</button>
+                                <button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => { setOpenNewPost(true) }}>Đăng bài mới</button>
                             </div>
                         </>) : (
                         <>
                             <div className="flex justify-between gap-3 pt-3">
                                 {
                                     user.followings.includes(userProfile._id) ?
-                                        (<><button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold">Đang theo dõi</button></>)
-                                        : (<><button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold">Theo dõi</button></>)
+                                        (<><button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => {
+                                            handleUnFollow();
+                                        }}>Đang theo dõi</button></>)
+                                        : (<><button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => { handleFollow() }}>Theo dõi</button></>)
                                 }
                                 <button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold">Nhắn tin</button>
                             </div>
@@ -80,7 +116,7 @@ function Profile() {
                     {openNewPost ? (
                         <CreatPost
                             onClose={() => setOpenNewPost(false)}
-                            user = {user}
+                            user={user}
                         />
                     ) : (<></>)}
                 </AnimatePresence>

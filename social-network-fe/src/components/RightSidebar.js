@@ -23,7 +23,7 @@ function RightSidebar() {
                         <div className="pt-7 pr-10  ">
                             <div className="my-3 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <img className="max-w-10 max-h-10 object-cover rounded-full" src={user.avatar ? user.avatar : ""} />
+                                    <img className="w-10 h-10 object-cover rounded-full" src={user.avatar ? user.avatar : ""} />
                                     <h3 className="font-bold">{user.fullname}</h3>
                                 </div>
                                 <button className="text-blue-500" onClick={() => {nav(`/profile/${user._id}`)}}><EyeFilled /></button>
@@ -39,7 +39,7 @@ function RightSidebar() {
                                             followings.map((item, index) => (
                                                 <div className="my-5 flex items-center gap-3 justify-between" key={index}>
                                                     <div className="flex items-center gap-3">
-                                                        <img className="max-w-10 max-h-10 object-cover rounded-full" src={item.avatar ? item.avatar : ""} />
+                                                        <img className="w-10 h-10 object-cover rounded-full" src={item.avatar ? item.avatar : ""} />
                                                         <h3 className="font-bold">{item.fullname}</h3>
                                                     </div>
                                                     <button className="text-blue-500" onClick={() => {nav(`/profile/${item._id}`)}}><EyeFilled /></button>

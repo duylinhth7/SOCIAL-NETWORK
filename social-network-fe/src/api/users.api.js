@@ -38,7 +38,7 @@ export const updateProfileApi = async (data) => {
         let formData = new FormData();
         formData.append("fullname", data.fullname);
         formData.append("description", data.description);
-        formData.append("avatar", data.avatar);
+        if(data.avatar) formData.append("avatar", data.avatar);
         const response = await fetch(api + "/update", {
             method: "PATCH",
             headers: {
@@ -47,6 +47,40 @@ export const updateProfileApi = async (data) => {
             body: formData
         });
         return response;
+    } catch (error) {
+        console.log(error);
+        
+        return error;
+    }
+}
+
+//Follow
+export const followApi = async (user_id) => {
+    try {
+        const response = await fetch(api + `/follow/${user_id}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response
+    } catch (error) {
+        return error;
+    }
+}
+
+//UnFollow
+export const unFollowApi = async (user_id) => {
+    try {
+        const response = await fetch(api + `/unFollow/${user_id}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return response
     } catch (error) {
         return error;
     }

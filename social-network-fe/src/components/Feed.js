@@ -13,8 +13,10 @@ import socket from "../socket";
 import { motion, AnimatePresence } from "framer-motion";
 import PostDetail from "../pages/PostDetail"; // 👈 import thêm dòng này
 import { CommentPostHelper, LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
+import { useNavigate } from "react-router-dom";
 
 function Feed() {
+  const nav = useNavigate()
   const { user } = useContext(AuthContext);
   const [data, setData] = useState([]);
   const [page, setPage] = useState(1);
@@ -97,7 +99,8 @@ function Feed() {
               >
                 <div className="flex items-center gap-3 mb-3">
                   <img
-                    className="max-w-8 max-h-8 rounded-full"
+                    onClick={() => {nav(`/profile/${item.user_id._id}`)}}
+                    className="w-8 h-8 object-cover rounded-full cursor-pointer"
                     src={
                       item.user_id.avatar
                         ? item.user_id.avatar

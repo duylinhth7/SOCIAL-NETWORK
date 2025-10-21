@@ -18,6 +18,8 @@ export class NotificationGateway {
   //Send Notification to client
   async sendNotification(notification: any, user_receive:string){
     try {
+      console.log(user_receive);
+      
       this.server.to(user_receive.toString()).emit("SERVER_SEND_NOTIFICATION", notification)
     } catch (error) {
         console.log(error)

@@ -8,12 +8,14 @@ import { Model } from 'mongoose';
 import { User } from 'src/schemas/user.schema';
 import { UpdateAuthDto } from '../auth/dto/update-auth.dto';
 import { UploadService } from '../upload/upload.service';
+import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
     private readonly uploadService: UploadService,
+    private readonly notificationService: NotificationService
   ) {}
 
   async findOne(email: string) {
@@ -62,7 +64,7 @@ export class UsersService {
           { $addToSet: { followers: userId } },
         ),
       ]);
-      return update;
+      return  this.notificationService.createNotification({user_id: idFollow}, user, "follow");
     } catch (error) {
       console.log(error);
     }
@@ -84,7 +86,7 @@ export class UsersService {
           { $pull: { followers: userId } },
         ),
       ]);
-      return update;
+      return  update
     } catch (error) {
       console.log(error);
     }

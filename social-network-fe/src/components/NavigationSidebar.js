@@ -7,100 +7,81 @@ import { NotificationContext } from "../contexts/Notification.Context";
 
 function NavigationSidebar() {
   const { user, setUser } = useContext(AuthContext);
-  const { notification } = useContext(NotificationContext)
+  const { notification } = useContext(NotificationContext);
   const [messageApi, contextHolder] = message.useMessage();
   const [unReadNoti, setUnReadNoti] = useState(0);
   const nav = useNavigate();
+
   useEffect(() => {
-    setUnReadNoti(notification.filter((item) => {
-      return item.isRead === false
-    }).length)
-  }, [notification])
-  
+    setUnReadNoti(notification.filter(item => !item.isRead).length);
+  }, [notification]);
 
   const handleLogout = () => {
     localStorage.removeItem("access_token");
-    messageApi.open({
-      type: 'success',
-      content: 'Đăng xuất thành công!',
-    });
+    messageApi.open({ type: "success", content: "Đăng xuất thành công!" });
     setUser(null);
   };
 
+  const NavItem = ({ icon, label, onClick, badge }) => (
+    <div
+      className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-blue-100 cursor-pointer relative"
+      onClick={onClick}
+    >
+      <div className="text-xl text-blue-500">{icon}</div>
+      <span className="text-gray-700 font-medium">{label}</span>
+      {badge && (
+        <span className="absolute top-1 right-3 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5">
+          {badge}
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <>
       {contextHolder}
-      <div className="px-5 h-screen bg-gray-100 shadow-md sticky top-0">
-        <h3 className="font-bold text-2xl text-blue-400 my-5">Social Network</h3>
+      <div className="w-60 min-h-screen bg-white shadow-lg sticky top-0 p-5 flex flex-col">
+        <h3 className="font-bold text-2xl text-blue-500 mb-8 text-center">Social Network</h3>
 
-        <div className="my-10 flex items-center gap-2 cursor-pointer" onClick={() => nav("/")}>
-          <div className="text-xl"><HomeFilled /></div>
-          <span className="font-normal text-lg">Trang chủ</span>
+        <div className="flex flex-col gap-2">
+          <NavItem icon={<HomeFilled />} label="Trang chủ" onClick={() => nav("/")} />
+          <NavItem icon={<SearchOutlined />} label="Tìm kiếm" onClick={() => nav("/search")} />
+          <NavItem
+            icon={<HeartOutlined />}
+            label="Thông báo"
+            badge={unReadNoti > 0 ? unReadNoti : null}
+            onClick={() => nav("/notification")}
+          />
+          <NavItem icon={<MessageFilled />} label="Tin nhắn" onClick={() => nav("/messages")} />
+          
+          {user ? (
+            <>
+              <NavItem
+                icon={
+                  <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-gray-200">
+                    <img
+                      src={user.avatar || "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"}
+                      alt="avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                }
+                label="Trang cá nhân"
+                onClick={() => nav(`/profile/${user._id}`)}
+              />
+              <NavItem icon={<LogoutOutlined />} label="Đăng xuất" onClick={handleLogout} />
+            </>
+          ) : (
+            <>
+              <NavItem icon={<LoginOutlined />} label="Đăng nhập" onClick={() => nav("/login")} />
+              <NavItem icon={<UserAddOutlined />} label="Đăng ký" onClick={() => nav("/register")} />
+            </>
+          )}
         </div>
-
-        <div className="my-10 flex items-center gap-2 cursor-pointer">
-          <div className="text-xl"><SearchOutlined /></div>
-          <span className="font-normal text-lg">Tìm kiếm</span>
-        </div>
-
-        <div className="my-10 flex items-center gap-2 cursor-pointer relative" onClick={() => { nav("/notification") }}>
-          <div className="text-xl"><HeartOutlined /></div>
-          <span className="font-normal text-lg">Thông báo</span>
-          {unReadNoti > 0 ? (
-            <span className="absolute top-2 right-20 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5">
-              {unReadNoti}
-            </span>
-          ) : (<></>)}
-
-        </div>
-
-        <div className="my-10 flex items-center gap-2 cursor-pointer">
-          <div className="text-xl"><MessageFilled /></div>
-          <span className="font-normal text-lg">Tin nhắn</span>
-        </div>
-
-        {user ? (
-          <>
-            <div className="my-10 flex items-center gap-2 cursor-pointer" onClick={() => {nav(`/profile/${user._id}`)}}>
-              <div className="w-7 h-7">
-                <img
-                  className="rounded-full object-cover w-full h-full"
-                  src={user.avatar || "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"}
-                  alt="avatar"
-                />  
-              </div>
-              <span className="font-normal text-lg">Trang cá nhân</span>
-            </div>
-            <div
-              className="my-10 flex items-center gap-2 cursor-pointer"
-              onClick={handleLogout}
-            >
-              <div className="text-xl"><LogoutOutlined /></div>
-              <span className="font-normal text-lg">Đăng xuất</span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div
-              className="my-10 flex items-center gap-2 cursor-pointer"
-              onClick={() => nav("/login")}
-            >
-              <div className="text-xl"><LoginOutlined /></div>
-              <span className="font-normal text-lg">Đăng nhập</span>
-            </div>
-
-            <div
-              className="my-10 flex items-center gap-2 cursor-pointer"
-              onClick={() => nav("/register")}
-            >
-              <div className="text-xl"><UserAddOutlined /></div>
-              <span className="font-normal text-lg">Đăng ký</span>
-            </div>
-          </>
-        )}
-      </div></>
+      </div>
+    </>
   );
 }
 
 export default NavigationSidebar;
+

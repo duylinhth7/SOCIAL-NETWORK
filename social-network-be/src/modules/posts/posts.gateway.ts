@@ -47,7 +47,6 @@ export class PostsGateway {
   async handlePostComment(post:any, user:any){
     const user_send = user;
     await this.notificationService.createNotification(post, user_send, "comment")
-    
   }
   //end client post comment
 }

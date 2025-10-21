@@ -16,3 +16,19 @@ export const getNotificationsApi = async () => {
         return error;
     }
 }
+
+//Delete notification
+export const deleteNotificationApi = async (id) => {
+    try {
+        const response = await fetch(api + `/delete/${id}`, {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            }
+        });
+        return response
+    } catch (error) {
+        return error;
+    }
+}

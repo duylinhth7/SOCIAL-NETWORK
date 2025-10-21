@@ -11,12 +11,14 @@ import { Post } from 'src/schemas/post.schema';
 import mongoose, { Model, Types } from 'mongoose';
 import { Comment } from 'src/schemas/comment.schema';
 import { PostsGateway } from './posts.gateway';
+import { NotificationService } from '../notification/notification.service';
 
 @Injectable()
 export class PostsService {
   constructor(
     private readonly postsGateway: PostsGateway,
     private readonly uploadService: UploadService,
+    private readonly notificationService: NotificationService,
     @InjectModel(Post.name) private postModel: Model<Post>,
     @InjectModel(Comment.name) private commentModel: Model<Comment>,
   ) {}
@@ -200,7 +202,7 @@ export class PostsService {
     }
   }
 
-  //LikePost
+  //UNLikePost
   async unLikePost(user: any, id: string) {
     try {
       await this.postModel.updateOne(
@@ -256,7 +258,7 @@ export class PostsService {
         _id: id,
         user_id: user._id,
       });
-      return deleted;
+      // return this.notificationService.removeNotification()
     } catch (error) {
       throw error;
     }
