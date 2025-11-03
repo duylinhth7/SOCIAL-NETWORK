@@ -1,25 +1,36 @@
 import { useContext, useEffect, useState } from "react";
-import { HeartOutlined, HomeFilled, LoginOutlined, LogoutOutlined, MessageFilled, SearchOutlined, UserAddOutlined } from "@ant-design/icons";
+import {
+  HeartOutlined,
+  HomeFilled,
+  LoginOutlined,
+  LogoutOutlined,
+  MessageFilled,
+  SearchOutlined,
+  UserAddOutlined,
+} from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import AuthContext from "../contexts/AuthContext";
 import { message } from "antd";
 import { NotificationContext } from "../contexts/Notification.Context";
+import SearchPanel from "./SearchPanel";
 
 function NavigationSidebar() {
   const { user, setUser } = useContext(AuthContext);
   const { notification } = useContext(NotificationContext);
   const [messageApi, contextHolder] = message.useMessage();
   const [unReadNoti, setUnReadNoti] = useState(0);
+  const [openSearch, setOpenSearch] = useState(false);
   const nav = useNavigate();
 
   useEffect(() => {
-    setUnReadNoti(notification.filter(item => !item.isRead).length);
+    setUnReadNoti(notification.filter((item) => !item.isRead).length);
   }, [notification]);
 
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     messageApi.open({ type: "success", content: "Đăng xuất thành công!" });
     setUser(null);
+    nav("/");
   };
 
   const NavItem = ({ icon, label, onClick, badge }) => (
@@ -41,26 +52,46 @@ function NavigationSidebar() {
     <>
       {contextHolder}
       <div className="w-60 min-h-screen bg-white shadow-lg sticky top-0 p-5 flex flex-col">
-        <h3 className="font-bold text-2xl text-blue-500 mb-8 text-center">Social Network</h3>
+        <h3 className="font-bold text-2xl text-blue-500 mb-8 text-center">
+          Social Network
+        </h3>
 
         <div className="flex flex-col gap-2">
-          <NavItem icon={<HomeFilled />} label="Trang chủ" onClick={() => nav("/")} />
-          <NavItem icon={<SearchOutlined />} label="Tìm kiếm" onClick={() => nav("/search")} />
+          <NavItem
+            icon={<HomeFilled />}
+            label="Trang chủ"
+            onClick={() => nav("/")}
+          />
+
+          {/* 🔍 Nút mở Search Panel */}
+          <NavItem
+            icon={<SearchOutlined />}
+            label="Tìm kiếm"
+            onClick={() => setOpenSearch(!openSearch)}
+          />
+
           <NavItem
             icon={<HeartOutlined />}
             label="Thông báo"
             badge={unReadNoti > 0 ? unReadNoti : null}
             onClick={() => nav("/notification")}
           />
-          <NavItem icon={<MessageFilled />} label="Tin nhắn" onClick={() => nav("/messages")} />
-          
+          <NavItem
+            icon={<MessageFilled />}
+            label="Tin nhắn"
+            onClick={() => nav("/messages")}
+          />
+
           {user ? (
             <>
               <NavItem
                 icon={
                   <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-gray-200">
                     <img
-                      src={user.avatar || "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"}
+                      src={
+                        user.avatar ||
+                        "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"
+                      }
                       alt="avatar"
                       className="w-full h-full object-cover"
                     />
@@ -69,19 +100,33 @@ function NavigationSidebar() {
                 label="Trang cá nhân"
                 onClick={() => nav(`/profile/${user._id}`)}
               />
-              <NavItem icon={<LogoutOutlined />} label="Đăng xuất" onClick={handleLogout} />
+              <NavItem
+                icon={<LogoutOutlined />}
+                label="Đăng xuất"
+                onClick={handleLogout}
+              />
             </>
           ) : (
             <>
-              <NavItem icon={<LoginOutlined />} label="Đăng nhập" onClick={() => nav("/login")} />
-              <NavItem icon={<UserAddOutlined />} label="Đăng ký" onClick={() => nav("/register")} />
+              <NavItem
+                icon={<LoginOutlined />}
+                label="Đăng nhập"
+                onClick={() => nav("/login")}
+              />
+              <NavItem
+                icon={<UserAddOutlined />}
+                label="Đăng ký"
+                onClick={() => nav("/register")}
+              />
             </>
           )}
         </div>
       </div>
+
+      {/* 👇 Panel Search nằm tách riêng, điều khiển bằng state */}
+      <SearchPanel open={openSearch} setOpen={setOpenSearch} />
     </>
   );
 }
 
 export default NavigationSidebar;
-

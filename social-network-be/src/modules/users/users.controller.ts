@@ -10,6 +10,7 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -17,6 +18,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { JwtAuthGuard } from 'src/guards/jwt-auth.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { SearchUseDto } from './dto/search-user.dto';
 
 @Controller('user')
 export class UsersController {
@@ -71,5 +73,12 @@ export class UsersController {
   @Get("/followings")
   getFollowings(@Req() req: any){
     return this.usersService.getFollowings(req.user)
+  }
+
+  //Find User
+  @UseGuards(JwtAuthGuard)
+  @Get("/search")
+  searchUser(@Query("keyword") keyword : string){
+    return this.usersService.searchUser(keyword);
   }
 }

@@ -85,3 +85,18 @@ export const unFollowApi = async (user_id) => {
         return error;
     }
 }
+
+//Find User Api
+export const findUserApi = async (keyword) => {
+    try {
+        const response = await fetch(api + `/search?keyword=${keyword}`, {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return await response.json();
+    } catch (error) {
+        return error;
+    }
+}

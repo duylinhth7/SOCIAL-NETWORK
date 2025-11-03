@@ -9,6 +9,7 @@ import { User } from 'src/schemas/user.schema';
 import { UpdateAuthDto } from '../auth/dto/update-auth.dto';
 import { UploadService } from '../upload/upload.service';
 import { NotificationService } from '../notification/notification.service';
+import { SearchUseDto } from './dto/search-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -109,6 +110,20 @@ export class UsersService {
       return followers;
     } catch (error) {
       console.log(error);
+    }
+  }
+
+  //Search User
+  async searchUser(keyword: string){
+    try {
+      if(keyword === "") return;
+      const users = await this.userModel.find({fullname: {$regex: keyword, $options: "i"}}).select("-password");
+      if(users.length === 0){
+        return new NotFoundException("Không tìm thấy người dùng!")
+      };
+      return users;
+    } catch (error) {
+      return error;
     }
   }
 }

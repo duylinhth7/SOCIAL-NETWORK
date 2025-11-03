@@ -97,7 +97,7 @@ function Profile() {
                         <>
                             <div className="flex justify-between gap-3 pt-3">
                                 {
-                                    user.followings.includes(userProfile._id) ?
+                                    userProfile.followers.includes(user._id) ?
                                         (<><button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => {
                                             handleUnFollow();
                                         }}>Đang theo dõi</button></>)
