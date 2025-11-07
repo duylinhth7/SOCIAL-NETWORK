@@ -13,11 +13,11 @@ function LayoutDefault() {
                 <div>
                     <Outlet />
                 </div>
-                {user ? (<>
+                {/* {user ? (<>
                     <div>
                         <RightSidebar />
                     </div>
-                </>) : (<></>)}
+                </>) : (<></>)} */}
             </div>
         </>
     )

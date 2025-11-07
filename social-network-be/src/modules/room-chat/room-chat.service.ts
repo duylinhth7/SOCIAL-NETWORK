@@ -1,0 +1,79 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { RoomChat } from 'src/schemas/roomChat.schema';
+import { Model } from 'mongoose';
+import { CreateRoomChatDto } from './dto/create-room-chat.dto';
+
+@Injectable()
+export class RoomChatService {
+  constructor(
+    @InjectModel(RoomChat.name) private roomChatModel: Model<RoomChat>,
+  ) {}
+
+  //Create New RoomChat
+  async createRoom(
+    req: any,
+    data:CreateRoomChatDto
+  ) {
+    try {
+      const myUser = req.user;
+      // If room type room is private:
+      if (data.typeRoom === 'private') {
+        // Check xem hai người này đã có chat hay chưa
+        const existRoom = await this.roomChatModel.findOne({
+          typeRoom: 'private',
+          'users.user_id': { $all: data.userIds },
+          users: { $size: 2 },
+        });
+
+        if(existRoom) return existRoom;
+
+        const newRoom = {
+          typeRoom: "private",
+          users: [
+            {
+              user_id: data.userIds[0],
+              role: "admin"
+            },
+            {
+              user_id: data.userIds[1],
+              role: "admin"
+            }
+          ]
+        };
+        return await this.roomChatModel.create(newRoom);
+      };
+
+      //If type room is group:
+
+      // Nếu id ở index = 0 => người tạo group => admin
+      const users = data.userIds.map((item, index) => ({
+        user_id: item,
+        role: item == myUser._id ? "admin": "member"
+      }));
+
+      const newGroupChat = {
+        typeRoom: "group",
+        users,
+        title: data.title
+      };
+      
+      return await this.roomChatModel.create(newGroupChat);
+    } catch (error) {
+      return error;
+    }
+  }
+
+  //Get Room Chat;
+  async getAllRoomChat(user: any){
+    try {
+      const listRoomChat = await this.roomChatModel.find({
+        "users.user_id": user._id,
+        status: "active"
+      }).populate("users.user_id", "fullname avatar");
+      return listRoomChat;
+    } catch (error) {
+      return error;
+    }
+  }
+}
