@@ -4,6 +4,7 @@ import { RoomChatController } from './room-chat.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { RoomChat, RoomChatSchema } from 'src/schemas/roomChat.schema';
 import { User, UserSchema } from 'src/schemas/user.schema';
+import { Chat, ChatSchema } from 'src/schemas/chat.schema';
 
 @Module({
   controllers: [RoomChatController],
@@ -11,7 +12,8 @@ import { User, UserSchema } from 'src/schemas/user.schema';
   imports: [
     MongooseModule.forFeature([
       { name: RoomChat.name, schema: RoomChatSchema },
-      { name: User.name, schema: UserSchema }
+      { name: User.name, schema: UserSchema },
+      { name: Chat.name, schema: ChatSchema }
     ])
   ],
 })

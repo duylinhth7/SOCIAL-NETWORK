@@ -4,7 +4,7 @@ import { HydratedDocument } from "mongoose";
 export type ChatDocument = HydratedDocument<Chat>;
 @Schema({timestamps: true})
 export class Chat{
-    @Prop()
+    @Prop({ref: "User", required: true})
     user_id: string;
 
     @Prop()
