@@ -22,4 +22,11 @@ export class RoomChatController {
     return this.roomChatService.getAllRoomChat(req.user)
   }
 
+  //Tìm id phòng chat giữa hai người;
+  @UseGuards(JwtAuthGuard)
+  @Get("/findRoom/:idUser")
+  async findRoom(@Req() req:any, @Param("idUser") idUser:string){
+    return this.roomChatService.findRoom(req.user, idUser)
+  }
+
 }

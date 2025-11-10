@@ -7,6 +7,7 @@ import { AnimatePresence } from "framer-motion";
 import CreatPost from "../components/CreatPost";
 import AllPostProfile from "../components/AllPostProfile";
 import { FollowHelper, UnFollowHelper } from "../helpers/Follow.helper";
+import { createRoomChatApi, findRoomApi } from "../api/roomChat.api";
 
 function Profile() {
     const myId = localStorage.getItem("user_id");
@@ -58,6 +59,22 @@ function Profile() {
         }
     };
 
+    //Chuyển tới trang nhắn tin
+    const handleMessage = async () => {
+        const res = await findRoomApi(user_id);
+        if (res.status === 404) {
+            const userIds = [user._id, user_id]
+            const createRoomChat = await createRoomChatApi(userIds, "private");
+            if (createRoomChat.status === 201) {
+                const newRoom = await createRoomChat.json();
+                nav(`/messages/c/${newRoom._id}`);
+            };
+        } else {
+            const room = await res.json();
+            nav(`/messages/c/${room._id}`);
+        }
+    }
+
 
     useEffect(() => {
         fetchApi();
@@ -103,7 +120,7 @@ function Profile() {
                                         }}>Đang theo dõi</button></>)
                                         : (<><button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={() => { handleFollow() }}>Theo dõi</button></>)
                                 }
-                                <button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold">Nhắn tin</button>
+                                <button className="bg-slate-200 py-1 px-5 rounded-lg font-semibold" onClick={handleMessage}>Nhắn tin</button>
                             </div>
                         </>)
                 }

@@ -39,7 +39,8 @@ function App() {
           <Route path='/post/:id' element={<PostDetail />} />
           <Route path='/profile/:id' element={<Profile />} />
           <Route path='/edit-profile' element={<EditProfile />} />
-          <Route path='/messages' element={<Message />}/>
+          <Route path='/messages/*' element={<Message />}/>
+          <Route path='/messages/c/:roomId' element={<Message />}/>
           <Route path='*' element={<NotFound />} />
         </Route>
       </Routes>

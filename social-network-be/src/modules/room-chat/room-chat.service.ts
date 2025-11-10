@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { RoomChat } from 'src/schemas/roomChat.schema';
 import { Model } from 'mongoose';
@@ -80,7 +80,7 @@ export class RoomChatService {
             user_id: { $ne: user._id }, // không phải tin mình gửi
             isRead: false, // chưa đọc
           });
-          
+
           return { ...room.toObject(), unreadCount };
         }),
       );
@@ -89,5 +89,19 @@ export class RoomChatService {
     } catch (error) {
       return error;
     }
+  }
+
+  //TÌm phòng giữa hai người;
+  async findRoom(user: any, idUser: string) {
+    const room = await this.roomChatModel.findOne({
+      typeRoom: 'private',
+      'users.user_id': { $all: [user._id, idUser] },
+    });
+
+    if (!room) {
+      throw new NotFoundException('Không tìm thấy phòng chat!');
+    }
+
+    return room;
   }
 }
