@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import PostDetail from "../pages/PostDetail"; // 👈 import thêm dòng này
 import { CommentPostHelper, LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
 import { useNavigate } from "react-router-dom";
+import ListFollowing from "./ListFollowing";
 
 function Feed() {
   const nav = useNavigate()
@@ -89,9 +90,12 @@ function Feed() {
 
   return (
     <>
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-xl mx-auto flex flex-col items-center ">
         {data.length > 0 && user ? (
           <>
+          <div className="w-full mb-6">
+            <ListFollowing />
+          </div>
             {data.map((item, index) => (
               <div
                 className="text-center relative max-w-[450px] mb-10"

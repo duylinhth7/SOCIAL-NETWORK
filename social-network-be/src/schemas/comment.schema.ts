@@ -20,8 +20,8 @@ export class Comment{
     @Prop({type: [String], default: []})
     likes: String[]
 
-    @Prop()
-    toxic: Boolean
+    @Prop({ default: false })
+    toxic: Boolean;
 }
 
 export const CommentSchema = SchemaFactory.createForClass(Comment)

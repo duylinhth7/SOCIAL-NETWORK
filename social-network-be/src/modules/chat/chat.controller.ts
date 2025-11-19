@@ -13,10 +13,4 @@ export class ChatController {
   async getMessages(@Param("roomId") roomId: string, @Req() req: any){
     return this.chatService.getMessages(roomId, req.user);
   }
-
-  @UseGuards(JwtAuthGuard)
-  @Delete("/message/:id")
-  async deleteMessage(@Param("id") id:string){
-    return this.chatService.deleteMessage(id);
-  }
 }

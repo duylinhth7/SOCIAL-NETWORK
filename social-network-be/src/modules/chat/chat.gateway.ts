@@ -37,4 +37,13 @@ export class ChatGateWay {
   handleOnKey(@MessageBody() data:any){
     return this.server.to(data.idRoomChat).emit("SERVER_RETURN_ON_KEY", data);
   }
+
+  @SubscribeMessage("CLIENT_DELETE_MESAGE")
+  async handleDeleteMessage(@MessageBody() data:any){
+    const res = await this.chatService.deleteMessage(data._id);
+    if(res.deletedCount == 1){
+      this.server.to(data.roomChat_id).emit("SERVER_RETURN_DELETE_MESSAGE", data);
+    };
+    return;
+  }
 }

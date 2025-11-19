@@ -31,6 +31,7 @@ export const CommentPostHelper = async (id, content, user) => {
                 createdAt: data.createdAt,
                 likes: data.likes,
                 post_id: data.post_id,
+                toxic: data.toxic,
                 updatedAt: data.updatedAt,
                 user_id: user
             };

@@ -4,6 +4,7 @@ import { io } from "socket.io-client";
 const user_id = localStorage.getItem("user_id");
 
 const socket = io("http://localhost:3000/", {
+  transports: ["websocket"],
   query: {user_id},
    autoConnect: true,
 });

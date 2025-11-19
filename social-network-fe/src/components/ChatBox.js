@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { getMessagesApi, deleteMessageApi } from "../api/chat.api";
+import { getMessagesApi } from "../api/chat.api";
 import EmojiPicker from "emoji-picker-react";
 import socket from "../socket";
 import { SmileOutlined, DeleteFilled } from "@ant-design/icons";
@@ -14,7 +14,7 @@ function ChatBox({ user }) {
     const messageEndRef = useRef(null);
     const [room, setRoom] = useState(null);
     const { roomId } = useParams();
-    
+
 
     useEffect(() => {
         const getListRoomChat = async () => {
@@ -37,6 +37,7 @@ function ChatBox({ user }) {
         fetchMessages();
     }, [room]);
 
+    //Socket nhận tin nhắn mới
     useEffect(() => {
         const handleNewMessage = (msg) => {
             if (msg.roomId === room._id) {
@@ -47,9 +48,10 @@ function ChatBox({ user }) {
         return () => socket.off("SERVER_RETURN_MESSAGE", handleNewMessage);
     }, [room]);
 
+    //Cuộn xuống dưới
     useEffect(() => {
         messageEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages]);
+    }, [messages, typing]);
 
     // Khi user nhập tin nhắn
     const handleChangeInput = (value) => {
@@ -61,7 +63,6 @@ function ChatBox({ user }) {
     };
     const handleTyping = (data) => {
         setTyping(data);
-        console.log(data);
 
         setTimeout(() => {
             setTyping(null)
@@ -69,6 +70,7 @@ function ChatBox({ user }) {
     }
     socket.on("SERVER_RETURN_ON_KEY", handleTyping)
 
+    //Gửi tin nhắn mới
     const handleSubmit = (e) => {
         e.preventDefault();
         socket.emit("CLIENT_SEND_MESSAGE", {
@@ -78,6 +80,25 @@ function ChatBox({ user }) {
         });
         setValueMessage("");
     };
+
+    //Xóa tin nhắn;
+    const handleDeleteMessage = async (data) => {
+        socket.emit("CLIENT_DELETE_MESAGE", data);
+    };
+    useEffect(() => {
+        socket.on("SERVER_RETURN_DELETE_MESSAGE", (data) => {
+            if (data) {
+                setMessages((prev) => prev.map(
+                    msg => msg._id === data._id ? { ...msg, message: "Tin nhắn đã bị xóa..." } : msg
+                ))
+            }
+        });
+        return () => {
+            socket.off("SERVER_RETURN_DELETE_MESSAGE")
+        }
+    }, [])
+
+    //Loading tin nhắn
     if (!room) {
         return (
             <div className="flex items-center justify-center h-screen">
@@ -121,7 +142,7 @@ function ChatBox({ user }) {
                 {messages.map((msg, i) => (
                     <div
                         key={i}
-                        className={`flex items-center gap-3 ${msg.user_id === user._id ? "flex-row-reverse" : "flex-row"
+                        className={`flex items-center group gap-3 ${msg.user_id === user._id ? "flex-row-reverse" : "flex-row"
                             }`}
                     >
                         <span
@@ -130,12 +151,23 @@ function ChatBox({ user }) {
                         >
                             {msg.message}
                         </span>
+
+                        <div className="flex flex-row-reverse items-center gap-3 opacity-0 group-hover:opacity-100">
+                            <span className="text-xs">{msg.createdAt ? new Date(msg.createdAt).toLocaleString() : "vừa xong"}</span>
+                            {
+                                msg.user_id === user._id ? (<><span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /></span></>) : (<></>)
+                            }
+                        </div>
                     </div>
                 ))}
-                {typing && typing.user._id !== user._id ?
-                    (<div className="flex justify-start">
-                        <span className="bg-red-500 py-1 px-3 rounded-3xl text-white max-w-[40%] italic"> {typing.fullname || "Đang nhập tin nhắn ..."}
-                        </span> </div>) : (<></>)}
+                {typing && typing.user._id !== user._id && (
+                    <div className="flex justify-start">
+                        <span className="bg-gray-200 text-gray-700 py-1 px-3 rounded-2xl max-w-[40%] italic text-sm font-medium shadow-sm">
+                            {typing.fullname ? `${typing.fullname} đang nhập...` : "Đang nhập tin nhắn..."}
+                        </span>
+                    </div>
+                )}
+
                 <div ref={messageEndRef} />
             </div>
 

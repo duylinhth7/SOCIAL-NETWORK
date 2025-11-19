@@ -47,7 +47,7 @@ function PostDetail({ postId, onClose }) {
         e.preventDefault();
         const content = contentComment;
         const newComment = await CommentPostHelper(post._id, content, user);
-        if (newComment) setComments((prev) => [...prev, newComment]);
+        if (newComment) setComments((prev) => [newComment, ...prev]);
         setContentComment("");
         setOpenEmotion(false)
     };
@@ -97,7 +97,7 @@ function PostDetail({ postId, onClose }) {
         {
             key: '3',
             label: <b>Chỉnh sửa bài viết</b>,
-            extra: <EditFilled style={{color: "blue"}} />
+            extra: <EditFilled style={{ color: "blue" }} />
         }
     ];
 
@@ -170,24 +170,44 @@ function PostDetail({ postId, onClose }) {
                                                     {
                                                         comments.map((item, index) => (
                                                             <div className="py-4" key={index}>
-                                                                <div className="flex items-center gap-3 cursor-pointer " onClick={() => nav(`/profile/${item.user_id._id}`, onClose())} >
-                                                                    <img className="w-8 h-8 rounded-full object-cover" src={item.user_id.avatar || ""} />
-                                                                    <div className="font-semibold text-sm">{item.user_id.fullname === user.fullname ? "Bạn" : item.user_id.fullname}</div>
-                                                                    <p className="max-w-[350px] break-words">{item.content}</p>
+                                                                <div
+                                                                    className="flex items-center gap-3 cursor-pointer"
+                                                                    onClick={() => nav(`/profile/${item.user_id._id}`, onClose())}
+                                                                >
+                                                                    <img
+                                                                        className="w-8 h-8 rounded-full object-cover"
+                                                                        src={item.user_id.avatar || ""}
+                                                                    />
+                                                                    <div className="font-semibold text-sm">
+                                                                        {item.user_id.fullname === user.fullname ? "Bạn" : item.user_id.fullname}
+                                                                    </div>
+                                                                    <p className={`max-w-[350px] break-words ${item.toxic ? "line-through" : ""}`}>{item.content}</p>
                                                                 </div>
+
+                                                                {/* Cảnh báo toxic */}
+                                                                {item.toxic && (
+                                                                    <div className="pl-10 text-xs text-red-600 font-semibold">
+                                                                        ⚠️ Comment này chứa nội dung xấu độc hại, sẽ không được hiển thị
+                                                                    </div>
+                                                                )}
+
                                                                 <div className="flex justify-between items-center pt-2">
                                                                     <span className="text-xs text-gray-500 pl-10">
                                                                         {new Date(item.createdAt).toLocaleString()}
                                                                     </span>
-                                                                    {
-                                                                        item.user_id._id === user._id ? (<div className="text-xs text-red-600 cursor-pointer"
-                                                                            onClick={() => { handleDeleteComment(item._id) }}
-                                                                        ><DeleteFilled /></div>) : (<></>)
-                                                                    }
+                                                                    {item.user_id._id === user._id && (
+                                                                        <div
+                                                                            className="text-xs text-red-600 cursor-pointer"
+                                                                            onClick={() => handleDeleteComment(item._id)}
+                                                                        >
+                                                                            <DeleteFilled />
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                         ))
                                                     }
+
                                                     <div hidden={!hasMore} onClick={() => { handlePageComment() }} className="text-center text-2xl cursor-pointer"><PlusCircleOutlined /></div>
                                                 </div>
                                             </>

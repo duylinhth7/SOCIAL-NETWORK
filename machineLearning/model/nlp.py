@@ -11,6 +11,15 @@ stopwords = set([
     "nên", "nếu", "thì", "ở", "đã", "cả"
 ])
 
+ #hàm clear_link thực hiện loại bỏ liên kết (link), địa chỉ email trong câu
+def clear_link(st):
+    #Remove links/email
+    word = re.sub(r'((http|https)\:\/\/)?[a-zA-Z0-9\.\/\?\:@\-_=#]+\.([a-zA-Z]){2,6}([a-zA-Z0-9\.\&\/\?\:@\-_=#])*', 
+                '', st, flags=re.MULTILINE)
+    word = re.sub(r'(@[^\s]*)', "", word)
+    #word = re.sub('[\W]', ' ', st)
+    return word
+
 # Danh sách từ viết tắt phổ biến
 abbreviations = {
     r'\bko\b': 'không',
@@ -39,14 +48,11 @@ def decontracted(text):
     text = re.sub(r'\s+', ' ', text).strip()
     
     return text
- #hàm clear_link thực hiện loại bỏ liên kết (link), địa chỉ email trong câu
-def clear_link(st):
-    #Remove links/email
-    word = re.sub(r'((http|https)\:\/\/)?[a-zA-Z0-9\.\/\?\:@\-_=#]+\.([a-zA-Z]){2,6}([a-zA-Z0-9\.\&\/\?\:@\-_=#])*', 
-                '', st, flags=re.MULTILINE)
-    word = re.sub(r'(@[^\s]*)', "", word)
-    #word = re.sub('[\W]', ' ', st)
-    return word
+
+# Hàm loại bỏ stopwords
+def clear_stopwords(st):
+    return " ".join([w for w in st.split() if w not in stopwords_vi])
+
 def clear_punctuation(st):
     # 1. Thay dấu gạch dưới bằng khoảng trắng
     st = st.replace('_', ' ')
@@ -75,9 +81,6 @@ stopwords_vi = set([
     "nếu", "đã", "cũng", "như", "ra", "về", "tại", "đến", "từ", "vì", "nên", "cả"
 ])
 
-# Hàm loại bỏ stopwords
-def clear_stopwords(st):
-    return " ".join([w for w in st.split() if w not in stopwords_vi])
 
 #Xây dựng hàm prepare_data: để thực hiện tiền xử lý dữ liệu
 def prepare_data(word):

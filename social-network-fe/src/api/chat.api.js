@@ -15,17 +15,3 @@ export const getMessagesApi = async (roomId) => {
         return error;
     }
 }
-
-export const deleteMessageApi = async (id) => {
-    try {
-        const response = await fetch(api + `/message/${id}`, {
-            method: "DELETE",
-            headers: {
-                Authorization: `Bearer ${token}`,
-            }
-        });
-        return await response.json();
-    } catch (error) {
-        return error;
-    }
-}

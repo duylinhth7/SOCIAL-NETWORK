@@ -32,8 +32,6 @@ export class PostsController {
     @UploadedFiles() images: Express.Multer.File,
     @Body() data: CreatePostDto,
   ) {
-    console.log(images);
-
     if (images) {
       data['images'] = images;
     }

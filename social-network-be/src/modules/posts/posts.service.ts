@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import mongoose, { Model, Types } from 'mongoose';
 import { Comment } from 'src/schemas/comment.schema';
 import { PostsGateway } from './posts.gateway';
 import { NotificationService } from '../notification/notification.service';
+import axios from 'axios';
 
 @Injectable()
 export class PostsService {
@@ -233,7 +235,11 @@ export class PostsService {
       }
 
       //Phần predict toxic
-      //...
+
+      const apiMachinelearning = 'http://localhost:8000/predict';
+      const response = await axios.post(apiMachinelearning, { text: content });
+      const isToxic: boolean = response.data.isToxic === 'toxic';
+
       //End Phần predict toxic
 
       const comment = {
@@ -241,10 +247,13 @@ export class PostsService {
         user_id: user._id,
         content: content,
         image: url,
+        toxic: isToxic,
       };
       const newComment = await this.commentModel.create(comment);
-      const post = await this.postModel.findById(id);
-      await this.postsGateway.handlePostComment(post, user);
+      if (!newComment.toxic) {
+        const post = await this.postModel.findById(id);
+        await this.postsGateway.handlePostComment(post, user);
+      }
       return newComment;
     } catch (error) {
       throw error;
@@ -271,6 +280,7 @@ export class PostsService {
       const comments = await this.commentModel
         .find({
           post_id: id,
+          toxic: false,
         })
         .limit(limit)
         .skip(skip)

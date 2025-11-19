@@ -134,6 +134,8 @@ function Profile() {
                         <CreatPost
                             onClose={() => setOpenNewPost(false)}
                             user={user}
+                            trigger = {trigger}
+                            setTrigger = {setTrigger}
                         />
                     ) : (<></>)}
                 </AnimatePresence>

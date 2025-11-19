@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import EmojiPicker from "emoji-picker-react";
-import { SmileOutlined } from "@ant-design/icons";
+import { MinusOutlined, SmileOutlined } from "@ant-design/icons";
 import { createPostApi } from "../api/posts.api";
 import { message } from "antd";
 
-function CreatePost({ onClose, user }) {
+function CreatePost({ onClose, user, setTrigger, trigger }) {
     const [images, setImages] = useState([]);
     const [content, setContent] = useState("");
     const [messageApi, contextHolder] = message.useMessage();
@@ -44,6 +44,7 @@ function CreatePost({ onClose, user }) {
         };
 
         const res = await createPostApi(postData);
+        setTrigger(!trigger)
         if (res) {
             messageApi.open({
                 type: "success",
@@ -95,7 +96,7 @@ function CreatePost({ onClose, user }) {
                                                     className="absolute top-2 right-2 bg-black bg-opacity-50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition"
                                                     onClick={() => handleRemoveImage(img.url)}
                                                 >
-                                                    {/* <X size={16} /> */}
+                                                    <MinusOutlined />
                                                 </button>
                                             </div>
                                         ))}
@@ -130,7 +131,7 @@ function CreatePost({ onClose, user }) {
                             {/* RIGHT: Nội dung */}
                             <div className="flex flex-col justify-between p-6">
                                 <div className="flex items-center gap-2 mb-5">
-                                    <img className="max-w-[40px] max-h-[40px] rounded-full object-cover" src={user.avatar || ""} />
+                                    <img className="w-14 h-14 rounded-full object-cover" src={user.avatar || ""} />
                                     <span className="font-medium">{user.fullname}</span>
                                 </div>
                                 <form onSubmit={handleSubmit} className="flex flex-col h-full relative">

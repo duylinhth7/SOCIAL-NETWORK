@@ -37,7 +37,8 @@ export class NotificationService {
       enum type {
         LIKE = 'like',
         COMMENT = 'comment',
-        FOLLOW = "follow"
+        FOLLOW = "follow",
+        MESSAGE = "message"
         //....
       }
       const user_receive: string = post.user_id._id;
