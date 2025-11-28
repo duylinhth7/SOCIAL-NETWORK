@@ -21,6 +21,7 @@ function NavigationSidebar() {
   const [unReadNoti, setUnReadNoti] = useState(0);
   const [openSearch, setOpenSearch] = useState(false);
   const nav = useNavigate();
+  
 
   useEffect(() => {
     setUnReadNoti(notification.filter((item) => !item.isRead).length);
@@ -63,7 +64,7 @@ function NavigationSidebar() {
             onClick={() => nav("/")}
           />
 
-          {/* 🔍 Nút mở Search Panel */}
+          {/*  Nút mở Search Panel */}
           <NavItem
             icon={<SearchOutlined />}
             label="Tìm kiếm"
@@ -82,7 +83,7 @@ function NavigationSidebar() {
             onClick={() => nav("/messages")}
           />
 
-          {user ? (
+          {user._id ? (
             <>
               <NavItem
                 icon={
@@ -123,7 +124,7 @@ function NavigationSidebar() {
         </div>
       </div>
 
-      {/* 👇 Panel Search nằm tách riêng, điều khiển bằng state */}
+      {/*  Panel Search nằm tách riêng, điều khiển bằng state */}
       <SearchPanel open={openSearch} setOpen={setOpenSearch} />
     </>
   );

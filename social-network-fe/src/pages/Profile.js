@@ -64,7 +64,10 @@ function Profile() {
         const res = await findRoomApi(user_id);
         if (res.status === 404) {
             const userIds = [user._id, user_id]
-            const createRoomChat = await createRoomChatApi(userIds, "private");
+            const createRoomChat = await createRoomChatApi({
+                userIds,
+                typeRoom: "private"
+            });
             if (createRoomChat.status === 201) {
                 const newRoom = await createRoomChat.json();
                 nav(`/messages/c/${newRoom._id}`);
@@ -134,8 +137,8 @@ function Profile() {
                         <CreatPost
                             onClose={() => setOpenNewPost(false)}
                             user={user}
-                            trigger = {trigger}
-                            setTrigger = {setTrigger}
+                            trigger={trigger}
+                            setTrigger={setTrigger}
                         />
                     ) : (<></>)}
                 </AnimatePresence>

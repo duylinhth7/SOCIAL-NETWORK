@@ -16,7 +16,7 @@ export class ChatService {
         .find({
           roomChat_id: roomId,
         })
-        .sort({ createdAt: 1 })
+        .sort({ createdAt: 1 }).populate("user_id", "fullname avatar")
     } catch (error) {
       return error;
     }

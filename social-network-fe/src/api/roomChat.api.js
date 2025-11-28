@@ -30,7 +30,7 @@ export const findRoomApi = async (idUser) => {
     }
 }
 
-export  const createRoomChatApi = async (userIds, typeRoom) => {
+export  const createRoomChatApi = async (data) => {
     try {
         const res = await fetch(api + `/create`, {
             method: "POST",
@@ -38,7 +38,7 @@ export  const createRoomChatApi = async (userIds, typeRoom) => {
                 "Content-Type": "Application/json",
                 Authorization: `Bearer ${token}`
             },
-            body: JSON.stringify({userIds, typeRoom})
+            body: JSON.stringify(data)
         });
         return res;
     } catch (error) {

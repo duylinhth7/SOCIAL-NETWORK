@@ -15,7 +15,6 @@ function ChatBox({ user }) {
     const [room, setRoom] = useState(null);
     const { roomId } = useParams();
 
-
     useEffect(() => {
         const getListRoomChat = async () => {
             const listRoomChat = await getListRoomChatApi();
@@ -61,21 +60,30 @@ function ChatBox({ user }) {
             idRoomChat: roomId
         })
     };
-    const handleTyping = (data) => {
-        setTyping(data);
+    useEffect(() => {
+        const handleTyping = (data) => {
+            console.log(roomId);
 
-        setTimeout(() => {
-            setTyping(null)
-        }, 2000)
-    }
-    socket.on("SERVER_RETURN_ON_KEY", handleTyping)
+            setTyping(data)
+
+            setTimeout(() => {
+                setTyping(null)
+            }, 2000)
+        }
+        socket.on("SERVER_RETURN_ON_KEY", handleTyping);
+        return () => socket.off("SERVER_RETURN_ON_KEY", handleTyping)
+    }, [])
 
     //Gửi tin nhắn mới
     const handleSubmit = (e) => {
         e.preventDefault();
         socket.emit("CLIENT_SEND_MESSAGE", {
             message: valueMessage,
-            user_id: user._id,
+            user_id: {
+                _id: user._id,
+                avatar: user.avatar,
+                fullname: user.fullname
+            },
             roomId: room._id,
         });
         setValueMessage("");
@@ -142,9 +150,10 @@ function ChatBox({ user }) {
                 {messages.map((msg, i) => (
                     <div
                         key={i}
-                        className={`flex items-center group gap-3 ${msg.user_id === user._id ? "flex-row-reverse" : "flex-row"
+                        className={`flex items-center group gap-3 ${msg.user_id._id === user._id ? "flex-row-reverse" : "flex-row"
                             }`}
                     >
+                        <img className="w-8 h-8 rounded-full object-cover" title={msg.user_id.fullname} src={msg.user_id.avatar} />
                         <span
                             className={`${msg.user_id === user._id ? "bg-blue-500" : "bg-red-500"
                                 } py-1 px-3 rounded-3xl text-white max-w-[60%] break-words`}
@@ -160,9 +169,10 @@ function ChatBox({ user }) {
                         </div>
                     </div>
                 ))}
-                {typing && typing.user._id !== user._id && (
+                {typing && typing.user._id !== user._id && typing.idRoomChat === roomId && (
                     <div className="flex justify-start">
-                        <span className="bg-gray-200 text-gray-700 py-1 px-3 rounded-2xl max-w-[40%] italic text-sm font-medium shadow-sm">
+                        <img className="w-8 h-8 rounded-full object-cover" title={typing.user.fullname} src={typing.user.avatar} />
+                        <span className=" ml-3 bg-gray-200 text-gray-700 py-1 px-3 rounded-2xl max-w-[40%] italic text-sm font-medium shadow-sm">
                             {typing.fullname ? `${typing.fullname} đang nhập...` : "Đang nhập tin nhắn..."}
                         </span>
                     </div>

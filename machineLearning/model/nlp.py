@@ -1,6 +1,4 @@
 import re
-from sklearn.feature_extraction.text import TfidfVectorizer
-import sklearn.feature_extraction.text as text
 import pickle
 import os
 
@@ -88,7 +86,7 @@ def prepare_data(word):
     word = clear_stopwords(word)    #Loại bỏ stopword trong các comment
     return word
 
-# Lấy đường dẫn hiện tại của file nlp.py
+# Lấy đường dẫn hiện tại của file htai
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 VECTOR_PATH = os.path.join(BASE_DIR, "vectorizer.pkl")
 
