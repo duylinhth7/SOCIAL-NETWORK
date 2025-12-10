@@ -236,7 +236,7 @@ export class PostsService {
 
       //Phần predict toxic
 
-      const apiMachinelearning = 'http://localhost:8000/predict';
+      const apiMachinelearning = 'http://machinelearning:8000/predict';
       const response = await axios.post(apiMachinelearning, { text: content });
       const isToxic: boolean = response.data.isToxic === 'toxic';
 

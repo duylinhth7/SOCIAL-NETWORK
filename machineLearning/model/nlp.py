@@ -1,23 +1,19 @@
 import re
 import pickle
 import os
+from stop_words import get_stop_words
 
-# Danh sách stopwords cơ bản tiếng Việt
-stopwords = set([
-    "và", "còn", "là", "của", "có", "như", "cho", "trong", 
-    "một", "những", "được", "khi", "này", "với", "ra", "từ", 
-    "nên", "nếu", "thì", "ở", "đã", "cả"
-])
+# Danh sách stopwords từ thư viện
+vietnamese_stopwords = get_stop_words('vietnamese')
+#Hàm xóa stopwords
+def clear_stopwords(text):
+    text = text.lower()
+    for stopword in vietnamese_stopwords:
+        pattern = r"\b" + re.escape(stopword) + r"\b"
+        text = re.sub(pattern, "", text)
+    return text.strip()
 
- #hàm clear_link thực hiện loại bỏ liên kết (link), địa chỉ email trong câu
-def clear_link(st):
-    #Remove links/email
-    word = re.sub(r'((http|https)\:\/\/)?[a-zA-Z0-9\.\/\?\:@\-_=#]+\.([a-zA-Z]){2,6}([a-zA-Z0-9\.\&\/\?\:@\-_=#])*', 
-                '', st, flags=re.MULTILINE)
-    word = re.sub(r'(@[^\s]*)', "", word)
-    #word = re.sub('[\W]', ' ', st)
-    return word
-
+#Hàm làm sạch text
 # Danh sách từ viết tắt phổ biến
 abbreviations = {
     r'\bko\b': 'không',
@@ -25,66 +21,35 @@ abbreviations = {
     r'\bdc\b': 'được',
     r'\bthik\b': 'thích',
     r'\bj\b': 'gì',
-    r'\bhj\b': 'haha'
+    r'\bhj\b': 'haha',
+    r'\bvs\b': 'với'
 }
 
-def decontracted(text):
-    # 1. Chuyển chữ hoa → chữ thường
+def clean_text(text):
     text = text.lower()
-    
-    # 2. Thay từ viết tắt
     for abbr, full in abbreviations.items():
         text = re.sub(abbr, full, text)
-    
-    # 3. Loại bỏ ký tự không phải chữ, số, khoảng trắng
+    #Dùng để thay thế các ký tự không phải là text - dấu ^ là phủ định 
     text = re.sub(r'[^a-zA-Z0-9À-ỹ\s]', ' ', text)
-    
-    # 4. Loại bỏ stopwords
-    text = ' '.join([w for w in text.split() if w not in stopwords])
-    
-    # 5. Chuẩn hóa khoảng trắng
+    #Loại bỏ các khoảng cách dài hơn 1 cách
     text = re.sub(r'\s+', ' ', text).strip()
     
     return text
+# End hàm làm sạch text
 
-# Hàm loại bỏ stopwords
-def clear_stopwords(st):
-    return " ".join([w for w in st.split() if w not in stopwords_vi])
-
-def clear_punctuation(st):
-    # 1. Thay dấu gạch dưới bằng khoảng trắng
-    st = st.replace('_', ' ')
-    
-    # 2. Loại bỏ tất cả ký tự không phải chữ, số, khoảng trắng
-    st = re.sub(r'[^a-zA-Z0-9À-ỹ\s]', ' ', st)
-    
-    # 3. Chuẩn hóa khoảng trắng (nhiều khoảng trắng → 1 khoảng trắng)
-    st = re.sub(r'\s+', ' ', st).strip()
-    
-    return st
-
-
-#Hàm clear_noise kết hợp sử dụng các hàm ở trên để xử lý chuỗi
-def clear_noise(word):
-    word = word.lower()         # chuyển toàn bộ sang chữ thường để xử lý
-    word = decontracted(word)
-    word = clear_link(word)
-    word = clear_punctuation(word)
+#Hàm xóa liên kết trong câu
+def clear_link(st):
+    word = re.sub(r'((http|https)\:\/\/)?[a-zA-Z0-9\.\/\?\:@\-_=#]+\.([a-zA-Z]){2,6}([a-zA-Z0-9\.\&\/\?\:@\-_=#])*', 
+                '', st, flags=re.MULTILINE)
+    word = re.sub(r'(@[^\s]*)', "", word)
     return word
-
-# Danh sách stopwords
-stopwords_vi = set([
-    "và", "hoặc", "nhưng", "thì", "là", "có", "ở", "cho", 
-    "với", "của", "một", "những", "này", "kia", "đó", "khi",
-    "nếu", "đã", "cũng", "như", "ra", "về", "tại", "đến", "từ", "vì", "nên", "cả"
-])
-
-
-#Xây dựng hàm prepare_data: để thực hiện tiền xử lý dữ liệu
-def prepare_data(word):
-    word = clear_noise(word)        #Loại bỏ nhiễu trong các comment
-    word = clear_stopwords(word)    #Loại bỏ stopword trong các comment
-    return word
+# Tạo hàm cuối cùng để match các hàm xử lý trên lại
+def final_text(text):
+    text.lower()
+    text = clear_link(text)
+    text = clear_stopwords(text)
+    text = clean_text(text)
+    return text
 
 # Lấy đường dẫn hiện tại của file htai
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -99,5 +64,5 @@ def embedding(text):
 
 #Hàm cuối cùng tổng quát để xử lý và mã hóa text
 def process_text(text):
-    word = prepare_data(text)
+    word = final_text(text)
     return embedding(word)

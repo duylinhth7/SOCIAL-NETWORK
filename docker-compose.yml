@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mongo:4.0-xenial
+    ports:
+      - 27017:27017
+    volumes:
+      - mongo_data:/data/db
+  machinelearning:
+    build: ./machineLearning
+    ports:
+      - 8000:8000
+    volumes:
+      - ./machineLearning:/app
+  backend:
+    build: ./social-network-be
+    ports:
+      - 3000:3000
+    volumes:
+      - ./social-network-be:/app
+      - /app/node_modules
+    env_file:
+      - ./social-network-be/.env
+    depends_on:
+      - db
+      - machinelearning
+  frontend:
+    build: ./social-network-fe
+    ports:
+      - 4000:4000
+    volumes:
+      - ./social-network-fe:/app
+      - /app/node_modules
+    env_file:
+      - ./social-network-fe/.env
+    depends_on:
+      - backend
+volumes:
+  mongo_data:
