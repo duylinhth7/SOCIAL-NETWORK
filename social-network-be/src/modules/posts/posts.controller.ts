@@ -115,6 +115,8 @@ export class PostsController {
     @Body() data: any,
     @UploadedFile() image: Express.Multer.File,
   ) {
+    console.log(data);
+    
     return this.postsService.commentPost(req.user, id, data, image);
   }
 

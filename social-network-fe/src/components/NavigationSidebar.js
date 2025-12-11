@@ -83,7 +83,7 @@ function NavigationSidebar() {
             onClick={() => nav("/messages")}
           />
 
-          {user._id ? (
+          {user?._id ? (
             <>
               <NavItem
                 icon={

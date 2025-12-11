@@ -14,7 +14,7 @@ function ChatBox({ user }) {
     const messageEndRef = useRef(null);
     const [room, setRoom] = useState(null);
     const { roomId } = useParams();
-
+    
     useEffect(() => {
         const getListRoomChat = async () => {
             const listRoomChat = await getListRoomChatApi();
@@ -164,7 +164,7 @@ function ChatBox({ user }) {
                         <div className="flex flex-row-reverse items-center gap-3 opacity-0 group-hover:opacity-100">
                             <span className="text-xs">{msg.createdAt ? new Date(msg.createdAt).toLocaleString() : "vừa xong"}</span>
                             {
-                                msg.user_id === user._id ? (<><span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /></span></>) : (<></>)
+                                msg.user_id._id === user._id ? (<><span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /> </span></>) : (<></>)
                             }
                         </div>
                     </div>

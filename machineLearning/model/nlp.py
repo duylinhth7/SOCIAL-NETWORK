@@ -1,10 +1,13 @@
 import re
 import pickle
 import os
-from stop_words import get_stop_words
+# from stop_words import get_stop_words
 
-# Danh sách stopwords từ thư viện
-vietnamese_stopwords = get_stop_words('vietnamese')
+# Danh sách stopwords phù hợp với tập dữ liệu này
+vietnamese_stopwords = ["tôi","bạn","là","của","không","và","một","có","đã","được","người","các","đó","những",
+"này","về","cho","khi","đâu","thì","trong","ta","như","tại","ai","đi","gì","ra","cái",
+"nhưng","chứ","đến","nó","để","thế","đấy","đâu","rằng","sao","điều","đây","làm","khác",
+"hoặc","nói","bị","sự","nào","đang","chỉ","từ","họ","xóa","nhiều","hơn","cũng"]
 #Hàm xóa stopwords
 def clear_stopwords(text):
     text = text.lower()

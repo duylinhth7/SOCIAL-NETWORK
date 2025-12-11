@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 
 
 function ListFollowing() {
-    const [following, setFollowing] = useState([]);
+    const [following, setFollowing] = useState(null);
     const nav = useNavigate();
     useEffect(() => {
         const fetchApi = async () => {
@@ -21,7 +21,7 @@ function ListFollowing() {
         };
         fetchApi();
     }, []);
-    if (following.length === 0) return <div><Loading /></div>
+    if (following === null) return <div><Loading /></div>
     return (
         <>
             <Swiper
