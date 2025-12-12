@@ -52,9 +52,9 @@ function AllPostProfile({ user_id }) {
     return (
         <>
             {posts.length > 0 ? (
-                <div className="grid grid-cols-4 gap-1" >
+                <div className="grid grid-cols-4 gap-1 z-10" >
                     {posts.map(item => (
-                        <div key={item._id} className="cursor-pointer relative group" onClick={() => setSelectedPostId(item._id)}>
+                        <div key={item._id} className="cursor-pointer relative group z-10" onClick={() => setSelectedPostId(item._id)}>
                             <img
                                 className="h-full object-cover rounded-md"
                                 src={item.images[0] || "https://res.cloudinary.com/deziatnfc/image/upload/v1760972391/social-network/o1lgff30g0wuylcetoi6.jpg"}
@@ -86,7 +86,7 @@ function AllPostProfile({ user_id }) {
                     <p className="text-lg font-medium">Chưa có bài viết nào</p>
                 </div>
             )}
-            {/* 👇 Popup detail bài viết */}
+            {/*Popup detail bài viết */}
             <AnimatePresence>
                 {selectedPostId && (
                     <PostDetail

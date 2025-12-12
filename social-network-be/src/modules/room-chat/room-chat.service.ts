@@ -71,21 +71,9 @@ export class RoomChatService {
           'users.user_id': user._id,
           status: 'active',
         })
-        .populate('users.user_id', 'fullname avatar');
+        .populate('users.user_id', 'fullname avatar').sort({createdAt: -1});
 
-      const result = await Promise.all(
-        listRoomChat.map(async (room) => {
-          const unreadCount = await this.chatModel.countDocuments({
-            roomChat_id: room._id.toString(),
-            user_id: { $ne: user._id }, // không phải tin mình gửi
-            isRead: false, // chưa đọc
-          });
-
-          return { ...room.toObject(), unreadCount };
-        }),
-      );
-
-      return result;
+      return listRoomChat;
     } catch (error) {
       return error;
     }
@@ -103,5 +91,16 @@ export class RoomChatService {
     }
 
     return room;
+  }
+
+  //Xóa toàn bộ cuộc trò chuyện
+  async deleteRoomChat(id:string){
+    try {
+      await this.roomChatModel.deleteMany({_id: id});
+      const res = await this.chatModel.deleteMany({roomChat_id: id});
+      return res;
+    } catch (error) {
+      return error;
+    }
   }
 }

@@ -26,7 +26,7 @@ export const getInfoUser = async (token) => {
                 Authorization: `Bearer ${token}`
             },
         });
-        return await response.json();
+        return response;
     } catch (error) {
         console.log(error)
     }

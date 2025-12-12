@@ -1,8 +1,8 @@
 import { useContext, useState } from "react";
 import { UserOutlined, LockOutlined, EyeOutlined } from "@ant-design/icons";
 import { getInfoUser, login } from "../api/auth.api";
-import { message } from 'antd';
-import {useNavigate} from "react-router-dom"
+import { message } from "antd";
+import { useNavigate } from "react-router-dom";
 import AuthContext from "../contexts/AuthContext";
 
 function Login() {
@@ -10,55 +10,61 @@ function Login() {
     const [password, setPassword] = useState("");
     const [showPass, setShowPass] = useState(false);
     const [messageApi, contextHolder] = message.useMessage();
-     const { setUser } = useContext(AuthContext)
+    const { setUser } = useContext(AuthContext);
     const nav = useNavigate();
-
 
     const handleLogin = async (e) => {
         e.preventDefault();
-        console.log("Email:", email, "Password:", password);// TODO: gọi API đăng nhập ở đây
         const res = await login(email, password);
+
         if (res.statusCode === 401) {
-            messageApi.open({
-                type: 'error',
-                content: 'Đăng nhập không thành công!',
-            });
+            messageApi.error("Đăng nhập không thành công!");
         } else {
-            const {access_token} = res;
+            const { access_token } = res;
             const user = await getInfoUser(access_token);
             setUser(user);
             localStorage.setItem("access_token", access_token);
-            messageApi.open({
-                type: 'success',
-                content: 'Đăng nhập thành công!',
-            });
-            setTimeout(() => {
-                nav("/")
-            }, 1000)
+
+            messageApi.success("Đăng nhập thành công!");
+            setTimeout(() => nav("/"), 900);
         }
     };
 
     return (
         <>
             {contextHolder}
-            <div className="min-h-screen flex items-center justify-center bg-gray-100">
-                <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-lg">
-                    <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">
-                        Chào mừng trở lại!
-                    </h2>
 
-                    <form onSubmit={handleLogin} className="space-y-5">
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#0A1F44] via-[#0F2B63] to-[#1A3E7D] px-4 py-6">
+                <div className="max-w-md w-full bg-white p-10 rounded-2xl shadow-xl border border-gray-100">
+
+                    {/* Logo chữ */}
+                    <h1 className="text-4xl font-extrabold text-center bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent tracking-wide mb-4 drop-shadow-sm">
+                        SOCIAL NETWORK
+                    </h1>
+
+                    <h2 className="text-2xl font-bold text-center text-gray-800 mb-3">
+                        Chào mừng trở lại 👋
+                    </h2>
+                    <p className="text-center text-gray-500 mb-8">
+                        Đăng nhập để kết nối với mọi người
+                    </p>
+
+                    <form onSubmit={handleLogin} className="space-y-6">
+
                         {/* Email */}
                         <div>
-                            <label className="block text-gray-700 mb-2 font-bold">Email của bạn</label>
-                            <div className="flex items-center border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500">
-                                <UserOutlined className="text-gray-400 text-lg mr-2" />
+                            <label className="block text-gray-700 mb-2 font-semibold">
+                                Email
+                            </label>
+                            <div className="flex items-center border rounded-xl px-4 py-3 bg-gray-50 hover:bg-white transition-all focus-within:ring-2 focus-within:ring-blue-400">
+                                <UserOutlined className="text-gray-400 text-lg mr-3" />
                                 <input
                                     type="email"
                                     placeholder="Nhập email của bạn"
                                     value={email}
+                                    autoComplete="username"
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full outline-none text-gray-700"
+                                    className="w-full outline-none bg-transparent text-gray-700"
                                     required
                                 />
                             </div>
@@ -66,37 +72,54 @@ function Login() {
 
                         {/* Password */}
                         <div>
-                            <label className="block text-gray-700 mb-2 font-bold">Mật khẩu</label>
-                            <div className="flex items-center border rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-blue-500">
-                                <LockOutlined className="text-gray-400 text-lg mr-2" />
+                            <label className="block text-gray-700 mb-2 font-semibold">
+                                Mật khẩu
+                            </label>
+                            <div className="flex items-center border rounded-xl px-4 py-3 bg-gray-50 hover:bg-white transition-all focus-within:ring-2 focus-within:ring-blue-400">
+                                <LockOutlined className="text-gray-400 text-lg mr-3" />
                                 <input
                                     type={showPass ? "text" : "password"}
-                                    placeholder="Nhập mật khẩu của bạn"
+                                    placeholder="Nhập mật khẩu"
                                     value={password}
+                                    autoComplete="current-password"
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full outline-none text-gray-700"
+                                    className="w-full outline-none bg-transparent text-gray-700"
                                     required
                                 />
-                                <EyeOutlined className="text-gray-400 text-lg ml-2 cursor-pointer" onClick={() => setShowPass(!showPass)} />
+                                <EyeOutlined
+                                    className="text-gray-400 text-lg ml-3 cursor-pointer hover:text-blue-500 transition"
+                                    onClick={() => setShowPass(!showPass)}
+                                />
                             </div>
                         </div>
 
-
-                        {/* Submit button */}
+                        {/* Submit */}
                         <button
                             type="submit"
-                            className="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg transition duration-200"
+                            className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 rounded-xl transition transform hover:scale-[1.02] shadow-md"
                         >
                             Đăng nhập
                         </button>
                     </form>
 
-                    {/* Forgot password */}
-                    <div className="text-center mt-4">
-                        <a href="/forget-password" className="text-blue-500 hover:underline text-sm">
+                    {/* Footer */}
+                    <div className=" mt-6 flex justify-between">
+                        <a
+                            href="/forget-password"
+                            className="text-blue-500 hover:underline text-sm font-medium"
+                        >
                             Quên mật khẩu?
                         </a>
+                        <a
+                            href="/register"
+                            className="text-blue-500 hover:underline text-sm font-medium"
+                        >
+                            Đăng ký
+                        </a>
                     </div>
+                    <p className="text-center text-gray-400 text-xs mt-6">
+                    Made with 💙 by <span className="font-semibold text-gray-500">Hoàng Duy Linh</span>
+                </p>
                 </div>
             </div>
         </>

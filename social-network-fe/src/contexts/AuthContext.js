@@ -7,13 +7,18 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const token = localStorage.getItem("access_token");
+    const fetchApi = async () => {
+        const res = await getInfoUser(token);
+        if(res.status === 200){
+            const data = await res.json();
+            setUser(data);
+            setLoading(false)
+        }
+    }
     useEffect(() => {
-        const token = localStorage.getItem("access_token");
         if (token) {
-            getInfoUser(token)
-                .then((data) => setUser(data))
-                .catch(() => setUser(null))
-                .finally(() => setLoading(false));
+            fetchApi();
         } else {
             setLoading(false)
         }
@@ -22,7 +27,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem("user_id", user._id);
     }
 
-    if(loading) return <Loading />
+    if (loading) return <Loading />
     return (
         <>
             <AuthContext.Provider value={{ user, setUser, loading }}>

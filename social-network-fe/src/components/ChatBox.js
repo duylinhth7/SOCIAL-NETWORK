@@ -2,11 +2,13 @@ import { useEffect, useState, useRef } from "react";
 import { getMessagesApi } from "../api/chat.api";
 import EmojiPicker from "emoji-picker-react";
 import socket from "../socket";
-import { SmileOutlined, DeleteFilled } from "@ant-design/icons";
-import { useParams } from "react-router-dom";
-import { getListRoomChatApi } from "../api/roomChat.api";
+import { SmileOutlined, DeleteFilled, EllipsisOutlined, CheckCircleFilled } from "@ant-design/icons";
+import { useNavigate, useParams } from "react-router-dom";
+import { deleleRoomChat, getListRoomChatApi } from "../api/roomChat.api";
+import { Dropdown, Space } from "antd";
 
 function ChatBox({ user }) {
+    const nav = useNavigate();
     const [messages, setMessages] = useState([]);
     const [valueMessage, setValueMessage] = useState("");
     const [typing, setTyping] = useState(null);
@@ -14,7 +16,12 @@ function ChatBox({ user }) {
     const messageEndRef = useRef(null);
     const [room, setRoom] = useState(null);
     const { roomId } = useParams();
-    
+    let checkPermission;
+    if (room) {
+        checkPermission = room.users.filter((item) => item.user_id._id === user._id)[0].role === "admin";
+    }
+
+
     useEffect(() => {
         const getListRoomChat = async () => {
             const listRoomChat = await getListRoomChatApi();
@@ -115,32 +122,67 @@ function ChatBox({ user }) {
         );
     }
 
+    //Xóa toàn bộ cuộc trò chuyện
+    const handleDeleteChat = async () => {
+        const res = await deleleRoomChat(roomId);
+        if (res.status === 200) {
+            nav("/messages")
+        }
+    }
+
+    //Item Dropdown
+    const items = [
+        {
+            key: '1',
+            label: <b>Tùy chọn tin nhắn</b>,
+            disabled: true,
+        },
+        {
+            key: '2',
+            label: <b>Xóa cuộc trò chuyện</b>,
+            extra: <DeleteFilled style={{ color: "red" }} />,
+            onClick: () => { handleDeleteChat() }
+        }
+    ];
+
     return (
 
-        <div className="flex flex-col h-screen">
+        <div className="flex flex-col h-screen lg:pb-0 pb-[50px]">
             {/* Header */}
             <div className="pl-5 border-b border-gray-300 p-5 flex-shrink-0">
                 {room.typeRoom === "private"
                     ? room.users
                         .filter((u) => u.user_id._id !== user._id)
                         .map((u) => (
-                            <div className="flex items-center gap-3" key={u.user_id._id}>
+                            <div className="flex items-center gap-3 relative" key={u.user_id._id}>
                                 <img
                                     className="w-12 h-12 object-cover rounded-full"
                                     src={u.user_id.avatar}
                                     alt=""
                                 />
                                 <div className="font-semibold">{u.user_id.fullname}</div>
+                                <div className="absolute right-0 cursor-pointer">
+                                    <Dropdown menu={{ items }}>
+                                        <Space><EllipsisOutlined /></Space>
+                                    </Dropdown>
+                                </div>
                             </div>
                         ))
                     : (
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 relative">
                             <img
                                 className="w-12 h-12 object-cover rounded-full"
                                 src={room.avatar || "http://handsontek.net/images/Teams/Group%20Chat%20Images/hero.png"}
                                 alt=""
                             />
                             <div className="font-semibold">{room.title || "Nhóm chưa có tên"}</div>
+                            {checkPermission ? <>
+                                <div className="absolute right-0 cursor-pointer">
+                                    <Dropdown menu={{ items }}>
+                                        <Space><EllipsisOutlined /></Space>
+                                    </Dropdown>
+                                </div>
+                            </> : ""}
                         </div>
                     )}
             </div>
@@ -164,7 +206,10 @@ function ChatBox({ user }) {
                         <div className="flex flex-row-reverse items-center gap-3 opacity-0 group-hover:opacity-100">
                             <span className="text-xs">{msg.createdAt ? new Date(msg.createdAt).toLocaleString() : "vừa xong"}</span>
                             {
-                                msg.user_id._id === user._id ? (<><span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /> </span></>) : (<></>)
+                                msg.user_id._id === user._id ? (<>
+                                <div title="Đã đọc" className={msg.isRead ? "block": "hidden"}><CheckCircleFilled style={{color: "blue"}}/></div>
+                                <span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /> </span>
+                                </>) : (<></>)
                             }
                         </div>
                     </div>

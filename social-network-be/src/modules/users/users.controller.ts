@@ -81,4 +81,11 @@ export class UsersController {
   searchUser(@Query("keyword") keyword : string){
     return this.usersService.searchUser(keyword);
   }
+
+  //get all
+  @UseGuards(JwtAuthGuard)
+  @Get("/all")
+  getAllUser(@Req() req: any){
+    return this.usersService.getAllUser(req.user);
+  }
 }

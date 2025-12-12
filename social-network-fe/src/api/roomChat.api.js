@@ -45,3 +45,17 @@ export  const createRoomChatApi = async (data) => {
         return error
     }
 }
+
+export const deleleRoomChat = async (id) => {
+    try {
+        const res = await fetch(api + `/delete/${id}`, {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+        return res;
+    } catch (error) {
+        return error;
+    }
+}

@@ -29,4 +29,10 @@ export class RoomChatController {
     return this.roomChatService.findRoom(req.user, idUser)
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Delete("/delete/:id")
+  async deleteRoomChat(@Param("id") id:string){
+    return this.roomChatService.deleteRoomChat(id);
+  }
+
 }

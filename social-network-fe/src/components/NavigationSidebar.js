@@ -7,12 +7,16 @@ import {
   MessageFilled,
   SearchOutlined,
   UserAddOutlined,
+  VideoCameraAddOutlined,
 } from "@ant-design/icons";
+import { AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import AuthContext from "../contexts/AuthContext";
 import { message } from "antd";
 import { NotificationContext } from "../contexts/Notification.Context";
 import SearchPanel from "./SearchPanel";
+import MobileNav from "./MobileNav";
+import CreatePost from "./CreatPost";
 
 function NavigationSidebar() {
   const { user, setUser } = useContext(AuthContext);
@@ -21,7 +25,9 @@ function NavigationSidebar() {
   const [unReadNoti, setUnReadNoti] = useState(0);
   const [openSearch, setOpenSearch] = useState(false);
   const nav = useNavigate();
-  
+  const [openNewPost, setOpenNewPost] = useState(false);
+  const [trigger, setTrigger] = useState(true);
+
 
   useEffect(() => {
     setUnReadNoti(notification.filter((item) => !item.isRead).length);
@@ -31,7 +37,7 @@ function NavigationSidebar() {
     localStorage.removeItem("access_token");
     messageApi.open({ type: "success", content: "Đăng xuất thành công!" });
     setUser(null);
-    nav("/");
+    nav("/login");
   };
 
   const NavItem = ({ icon, label, onClick, badge }) => (
@@ -41,6 +47,7 @@ function NavigationSidebar() {
     >
       <div className="text-xl text-blue-500">{icon}</div>
       <span className="text-gray-700 font-medium">{label}</span>
+
       {badge && (
         <span className="absolute top-1 right-3 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5">
           {badge}
@@ -52,7 +59,9 @@ function NavigationSidebar() {
   return (
     <>
       {contextHolder}
-      <div className="w-60 min-h-screen bg-white shadow-lg sticky top-0 p-5 flex flex-col">
+
+      {/* Sidebar full — chỉ hiện trên PC */}
+      <div className="hidden lg:block w-60 min-h-screen bg-white shadow-lg sticky top-0 p-5 flex flex-col">
         <h3 className="font-bold text-2xl text-blue-500 mb-8 text-center">
           Social Network
         </h3>
@@ -64,7 +73,6 @@ function NavigationSidebar() {
             onClick={() => nav("/")}
           />
 
-          {/*  Nút mở Search Panel */}
           <NavItem
             icon={<SearchOutlined />}
             label="Tìm kiếm"
@@ -77,10 +85,16 @@ function NavigationSidebar() {
             badge={unReadNoti > 0 ? unReadNoti : null}
             onClick={() => nav("/notification")}
           />
+
           <NavItem
             icon={<MessageFilled />}
             label="Tin nhắn"
             onClick={() => nav("/messages")}
+          />
+          <NavItem
+            icon={<VideoCameraAddOutlined />}
+            label="Tạo bài viết mới "
+            onClick={() => {setOpenNewPost(true)}}
           />
 
           {user?._id ? (
@@ -101,6 +115,7 @@ function NavigationSidebar() {
                 label="Trang cá nhân"
                 onClick={() => nav(`/profile/${user._id}`)}
               />
+
               <NavItem
                 icon={<LogoutOutlined />}
                 label="Đăng xuất"
@@ -124,8 +139,22 @@ function NavigationSidebar() {
         </div>
       </div>
 
-      {/*  Panel Search nằm tách riêng, điều khiển bằng state */}
+      {/* Mobile nav */}
+      <MobileNav open={openSearch} setOpen={setOpenSearch} openNewPost={openNewPost} setOpenNewPost={setOpenNewPost} />
+
+      {/* Search Panel */}
       <SearchPanel open={openSearch} setOpen={setOpenSearch} />
+      {/* --- CREATE POST POPUP --- */}
+      <AnimatePresence>
+        {openNewPost && (
+          <CreatePost
+            onClose={() => setOpenNewPost(false)}
+            user={user}
+            trigger={trigger}
+            setTrigger={setTrigger}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

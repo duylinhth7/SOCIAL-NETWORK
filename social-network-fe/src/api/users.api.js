@@ -100,3 +100,14 @@ export const findUserApi = async (keyword) => {
         return error;
     }
 }
+
+//Get ALL user (limit)
+export const getAllUser = async () => {
+    const res = await fetch(api + "/all", {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+    return await res.json();
+}

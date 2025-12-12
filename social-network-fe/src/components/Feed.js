@@ -14,11 +14,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import PostDetail from "../pages/PostDetail"; // 👈 import thêm dòng này
 import { CommentPostHelper, LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
 import { useNavigate } from "react-router-dom";
-import ListFollowing from "./ListFollowing";
+import ListFollowing from "./ListUsers";
+import formatHashtags from "../helpers/FormatHastags";
 
-function Feed() {
+function Feed({ user }) {
   const nav = useNavigate()
-  const { user } = useContext(AuthContext);
   const [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -40,9 +40,19 @@ function Feed() {
     }
   };
 
+
   useEffect(() => {
-    if (user) fetchApi();
+    if (user) fetchApi()
   }, [page, user]);
+
+  //Dùng để xử lý render lại feed sau khi đăng nhập
+  useEffect(() => {
+    if (user) {
+      setData([]);
+      setPage(1);
+      setHasMore(true);
+    }
+  }, [user]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,9 +103,6 @@ function Feed() {
       <div className="max-w-xl mx-auto flex flex-col items-center ">
         {data.length > 0 && user ? (
           <>
-          <div className="w-full mb-6">
-            <ListFollowing />
-          </div>
             {data.map((item, index) => (
               <div
                 className="text-center relative max-w-[450px] mb-10"
@@ -103,7 +110,7 @@ function Feed() {
               >
                 <div className="flex items-center gap-3 mb-3">
                   <img
-                    onClick={() => {nav(`/profile/${item.user_id._id}`)}}
+                    onClick={() => { nav(`/profile/${item.user_id._id}`) }}
                     className="w-8 h-8 object-cover rounded-full cursor-pointer"
                     src={
                       item.user_id.avatar
@@ -159,7 +166,7 @@ function Feed() {
                   </span>
                   <span
                     className="cursor-pointer px-4"
-                    onClick={() => setSelectedPostId(item._id)} // 👈 bấm comment cũng show popup
+                    onClick={() => setSelectedPostId(item._id)} // bấm comment cũng show popup
                   >
                     <CommentOutlined />
                   </span>
@@ -168,9 +175,14 @@ function Feed() {
                   </span>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="gap-3 text-start">
                   <b>{item.user_id.fullname}</b>
-                  <p>{item.content}</p>
+                  <p
+                    dangerouslySetInnerHTML={{
+                      __html: formatHashtags(item.content)
+                    }}
+                  ></p>
+
                 </div>
                 <form
                   className="py-3 flex"
@@ -195,7 +207,7 @@ function Feed() {
         )}
       </div>
 
-      {/* 👇 Popup detail bài viết */}
+      {/*Popup detail bài viết */}
       <AnimatePresence>
         {selectedPostId && (
           <PostDetail

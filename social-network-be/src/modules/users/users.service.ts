@@ -126,4 +126,14 @@ export class UsersService {
       return error;
     }
   }
+
+  //Get all user
+  async getAllUser(user:any){
+    try {
+      const users = await this.userModel.find({_id: {$ne: user._id}}).limit(10).sort({createdAt: -1});
+      return users
+    } catch (error) {
+      return error;
+    }
+  }
 }
