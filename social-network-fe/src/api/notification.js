@@ -1,4 +1,4 @@
-const api = "http://localhost:3000/notification";
+const api = `${process.env.REACT_APP_BACKEND_URL}/notification`;
 const token = localStorage.getItem("access_token");
 
 //get post

@@ -14,6 +14,11 @@ export const AuthProvider = ({ children }) => {
             const data = await res.json();
             setUser(data);
             setLoading(false)
+        } else{
+            localStorage.removeItem("access_token");
+            localStorage.removeItem("user_id");
+            setUser(null);
+            setLoading(false);
         }
     }
     useEffect(() => {

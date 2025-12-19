@@ -1,5 +1,5 @@
 const token = localStorage.getItem("access_token");
-const api = "http://localhost:3000/room-chat"
+const api = `${process.env.REACT_APP_BACKEND_URL}/room-chat`;
 
 export const getListRoomChatApi = async () => {
     try {

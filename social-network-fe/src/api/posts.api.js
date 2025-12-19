@@ -1,4 +1,4 @@
-const api = "http://localhost:3000/posts";
+const api = `${process.env.REACT_APP_BACKEND_URL}/posts`;
 const token = localStorage.getItem("access_token");
 
 //Create Post

@@ -1,4 +1,5 @@
-const api = "http://localhost:3000/auth";
+const api = `${process.env.REACT_APP_BACKEND_URL}/auth`;
+
 const token = localStorage.getItem("access_token")
 
 //Login

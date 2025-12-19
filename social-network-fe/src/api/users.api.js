@@ -1,5 +1,5 @@
 const token = localStorage.getItem("access_token");
-const api = "http://localhost:3000/user"
+const api = `${process.env.REACT_APP_BACKEND_URL}/user`;
 
 export const getFollowingsApi = async () => {
     try {

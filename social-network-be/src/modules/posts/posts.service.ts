@@ -233,10 +233,11 @@ export class PostsService {
       if (image) {
         url = await this.uploadService.uploadFile(image);
       }
+      const ML_SERVICE = process.env.ML_SERVICE
 
       //Phần predict toxic
 
-      const apiMachinelearning = 'http://machinelearning:8000/predict';
+      const apiMachinelearning = `${ML_SERVICE}`;
       const response = await axios.post(apiMachinelearning, { text: content });
       const isToxic: boolean = response.data.isToxic === 'toxic';
 

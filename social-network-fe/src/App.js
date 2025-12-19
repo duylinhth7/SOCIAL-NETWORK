@@ -1,4 +1,4 @@
-import logo from './logo.svg';
+import logo from './logo.png';
 import './App.css';
 import { Routes, Route, Navigate } from "react-router-dom";
 import LayoutDefault from './layouts/layoutDefault';
@@ -28,7 +28,6 @@ function App() {
     };
   }, []);
   const {user} = useContext(AuthContext);
-  console.log(user);
   
   return (
     <>
