@@ -104,18 +104,18 @@ function Login() {
 
                     {/* Footer */}
                     <div className=" mt-6 flex justify-between">
-                        <a
-                            href="/forget-password"
+                        <div
+                            onClick={() => {nav("/forget-password")}}
                             className="text-blue-500 hover:underline text-sm font-medium"
                         >
                             Quên mật khẩu?
-                        </a>
-                        <a
-                            href="/register"
+                        </div>
+                        <div
+                            onClick={() => {nav("/register")}}
                             className="text-blue-500 hover:underline text-sm font-medium"
                         >
                             Đăng ký
-                        </a>
+                        </div>
                     </div>
                     <p className="text-center text-gray-400 text-xs mt-6">
                     Made with 💙 by <span className="font-semibold text-gray-500">Hoàng Duy Linh</span>
