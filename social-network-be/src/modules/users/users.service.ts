@@ -130,7 +130,7 @@ export class UsersService {
   //Get all user
   async getAllUser(user:any){
     try {
-      const users = await this.userModel.find({_id: {$ne: user._id}}).limit(10).sort({createdAt: -1});
+      const users = await this.userModel.find({_id: {$ne: user._id}}).limit(10).sort({createdAt: -1}).select("-password");
       return users
     } catch (error) {
       return error;

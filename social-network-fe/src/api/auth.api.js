@@ -1,9 +1,8 @@
 const api = `${process.env.REACT_APP_BACKEND_URL}/auth`;
 
-const token = localStorage.getItem("access_token")
-
 //Login
 export const login = async (email, password) => {
+    const token = localStorage.getItem("access_token")
     try {
         const response = await fetch(api + "/login", {
             method: "POST",
@@ -38,7 +37,7 @@ export const register = async (data) => {
     try {
         const formData = new FormData();
         // append từng trường
-        formData.append("fullname", data.name);
+        formData.append("fullname", data.fullname);
         formData.append("email", data.email);
         formData.append("password", data.password);
 
@@ -89,6 +88,7 @@ export const OtpPasswordApi = async (email, otp) => {
 }
 
 export const ResetPasswordApi = async (password, confirmPassword) => {
+    const token = localStorage.getItem("access_token")
     try {
         const response = await fetch(api + "/reset-password", {
             method: "PATCH",

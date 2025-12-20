@@ -14,7 +14,7 @@ export class User{
     @Prop()
     password: string;
 
-    @Prop()
+    @Prop({default:"https://res.cloudinary.com/deziatnfc/image/upload/v1766239978/social-network/x7yewepdb7rauwvic79s.jpg"})
     avatar: string;
 
     @Prop()

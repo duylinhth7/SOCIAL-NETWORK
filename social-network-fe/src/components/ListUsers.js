@@ -5,7 +5,7 @@ import Loading from "./Loading";
 import { useNavigate } from "react-router-dom";
 
 function ListUsers() {
-    const [following, setFollowing] = useState([]);
+    const [listUsers, setListUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const nav = useNavigate();
     const [emblaRef] = useEmblaCarousel({ align: "start", dragFree: true });
@@ -13,8 +13,9 @@ function ListUsers() {
     useEffect(() => {
         const fetchApi = async () => {
             const data = await getAllUser();
+            
             if (data){
-            setFollowing(data);
+            setListUsers(data);
             setLoading(false);
             }
         };
@@ -27,7 +28,7 @@ function ListUsers() {
         <div className="max-w-4xl mx-auto p-4 flex justify-center">
             <div className="overflow-hidden" ref={emblaRef}>
                 <div className="flex gap-4">
-                    {following.map((item, index) => (
+                    {listUsers.map((item, index) => (
                         <div key={index} className="flex-none">
                             <div
                                 onClick={() => nav(`/profile/${item._id}`)}

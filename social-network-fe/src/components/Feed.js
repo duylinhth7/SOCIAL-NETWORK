@@ -6,6 +6,7 @@ import {
   HeartFilled,
   HeartOutlined,
   SendOutlined,
+  ShareAltOutlined,
 } from "@ant-design/icons";
 import PostImages from "./PostImages";
 import AuthContext from "../contexts/AuthContext";
@@ -165,13 +166,14 @@ function Feed({ user }) {
                     {item.likes.length}
                   </span>
                   <span
+                    title="Bình luận"
                     className="cursor-pointer px-4"
                     onClick={() => setSelectedPostId(item._id)} // bấm comment cũng show popup
                   >
                     <CommentOutlined />
                   </span>
-                  <span className="cursor-pointer px-4">
-                    <SendOutlined />
+                  <span className="cursor-pointer px-4" title="Chia sẻ">
+                    <ShareAltOutlined />
                   </span>
                 </div>
 
@@ -196,7 +198,9 @@ function Feed({ user }) {
                     placeholder="Nhập bình luận..."
                     className="w-full border-none outline-none"
                   />
-                  <button className="font-bold">Gửi</button>
+                  <button className="font-bold">
+                    <SendOutlined />
+                  </button>
                 </form>
                 <div className="py-4 border-b border-gray-300"></div>
               </div>

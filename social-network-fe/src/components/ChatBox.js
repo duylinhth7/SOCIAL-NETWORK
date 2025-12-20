@@ -22,6 +22,7 @@ function ChatBox({ user }) {
     }
 
 
+
     useEffect(() => {
         const getListRoomChat = async () => {
             const listRoomChat = await getListRoomChatApi();
@@ -101,17 +102,22 @@ function ChatBox({ user }) {
         socket.emit("CLIENT_DELETE_MESAGE", data);
     };
     useEffect(() => {
-        socket.on("SERVER_RETURN_DELETE_MESSAGE", (data) => {
-            if (data) {
-                setMessages((prev) => prev.map(
-                    msg => msg._id === data._id ? { ...msg, message: "Tin nhắn đã bị xóa..." } : msg
-                ))
-            }
-        });
-        return () => {
-            socket.off("SERVER_RETURN_DELETE_MESSAGE")
-        }
-    }, [])
+        const handleDelete = (data) => {
+            if (!data) return;
+
+            setMessages(prev =>
+                prev.map(msg =>
+                    msg._id === data._id
+                        ? { ...msg, deleted: true }
+                        : msg
+                )
+            );
+        };
+
+        socket.on("SERVER_RETURN_DELETE_MESSAGE", handleDelete);
+        return () => socket.off("SERVER_RETURN_DELETE_MESSAGE", handleDelete);
+    }, []);
+
 
     //Loading tin nhắn
     if (!room) {
@@ -144,6 +150,7 @@ function ChatBox({ user }) {
             onClick: () => { handleDeleteChat() }
         }
     ];
+
 
     return (
 
@@ -197,18 +204,25 @@ function ChatBox({ user }) {
                     >
                         <img className="w-8 h-8 rounded-full object-cover" title={msg.user_id.fullname} src={msg.user_id.avatar} />
                         <span
-                            className={`${msg.user_id === user._id ? "bg-blue-500" : "bg-red-500"
-                                } py-1 px-3 rounded-3xl text-white max-w-[60%] break-words`}
+                            className={`
+    py-1 px-3 rounded-3xl max-w-[60%] break-words
+    ${msg.deleted
+                                    ? "bg-gray-200 text-gray-500 italic"
+                                    : msg.user_id._id === user._id
+                                        ? "bg-blue-500 text-white"
+                                        : "bg-red-500 text-white"
+                                }
+  `}
                         >
-                            {msg.message}
+                            {msg.deleted ? "Tin nhắn đã bị xóa" : msg.message}
                         </span>
 
                         <div className="flex flex-row-reverse items-center gap-3 opacity-0 group-hover:opacity-100">
                             <span className="text-xs">{msg.createdAt ? new Date(msg.createdAt).toLocaleString() : "vừa xong"}</span>
                             {
                                 msg.user_id._id === user._id ? (<>
-                                <div title="Đã đọc" className={msg.isRead ? "block": "hidden"}><CheckCircleFilled style={{color: "blue"}}/></div>
-                                <span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /> </span>
+                                    <div title="Đã đọc" className={msg.isRead ? "block" : "hidden"}><CheckCircleFilled style={{ color: "blue" }} /></div>
+                                    <span className="cursor-pointer hover:text-red-600" title="Xóa tin nhắn" onClick={() => { handleDeleteMessage(msg) }}><DeleteFilled /> </span>
                                 </>) : (<></>)
                             }
                         </div>

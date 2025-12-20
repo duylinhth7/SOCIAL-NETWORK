@@ -3,33 +3,33 @@ import NavigationSidebar from "../components/NavigationSidebar";
 import RightSidebar from "../components/RightSidebar";
 
 function LayoutDefault() {
-    const location = useLocation();
-    const isHome = location.pathname === "/";
-    
-;
-    return (
-        <div className="w-full min-h-screen 
-                        grid 
-                        grid-cols-1 
-                        md:grid-cols-[80px_1fr] 
-                        lg:grid-cols-[250px_1fr_300px] 
-                        gap-4">
+    const { pathname } = useLocation();
+    const isHome = pathname === "/";
 
+    return (
+        <div
+            className={`
+                w-full min-h-screen
+                grid gap-4
+                grid-cols-1
+                md:grid-cols-[80px_1fr]
+                ${isHome ? "lg:grid-cols-[250px_1fr_300px]" : "lg:grid-cols-[250px_1fr]"}
+            `}
+        >
             {/* LEFT SIDEBAR */}
-            <div className="">
-                <NavigationSidebar />
-            </div>
+            <NavigationSidebar />
 
             {/* CONTENT */}
-            <div className="px-2 md:px-4">
+            <main className="px-2 md:px-4">
                 <Outlet />
-            </div>
+            </main>
 
-            {/* RIGHT SIDEBAR */}
-            <div className={`${isHome ? "block" : "hidden"} `}>
-                <RightSidebar />
-            </div>
-
+            {/* RIGHT SIDEBAR (Home only) */}
+            {isHome && (
+                <aside className="hidden lg:block">
+                    <RightSidebar />
+                </aside>
+            )}
         </div>
     );
 }

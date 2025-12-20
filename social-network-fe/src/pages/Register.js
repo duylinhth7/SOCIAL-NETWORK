@@ -27,7 +27,8 @@ function Register() {
   };
 
   const onFinish = async (values) => {
-    const data = values;
+    try {
+          const data = values;
     if (avatarFile) {
       data["avatar"] = avatarFile
     };
@@ -55,6 +56,9 @@ function Register() {
     // message.success("Đăng ký thành công!");
     // form.resetFields();
     // handleRemoveAvatar();
+    } catch (error) {
+      console.log(error)
+    }
   };
 
   return (

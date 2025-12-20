@@ -1,7 +1,7 @@
-const token = localStorage.getItem("access_token");
 const api = `${process.env.REACT_APP_BACKEND_URL}/user`;
 
 export const getFollowingsApi = async () => {
+    const token = localStorage.getItem("access_token");
     try {
         const response = await fetch(api + "/followings", {
             method: "GET",
@@ -18,6 +18,7 @@ export const getFollowingsApi = async () => {
 
 //Profile Api
 export const getProfileApi = async (id) => {
+    const token = localStorage.getItem("access_token");
     try {
         const response = await fetch(api + `/profile/${id}`, {
             method: "GET",
@@ -34,6 +35,7 @@ export const getProfileApi = async (id) => {
 
 //Update Profile
 export const updateProfileApi = async (data) => {
+    const token = localStorage.getItem("access_token");
     try {
         let formData = new FormData();
         formData.append("fullname", data.fullname);
@@ -56,6 +58,7 @@ export const updateProfileApi = async (data) => {
 
 //Follow
 export const followApi = async (user_id) => {
+    const token = localStorage.getItem("access_token");
     try {
         const response = await fetch(api + `/follow/${user_id}`, {
             method: "POST",
@@ -72,6 +75,7 @@ export const followApi = async (user_id) => {
 
 //UnFollow
 export const unFollowApi = async (user_id) => {
+    const token = localStorage.getItem("access_token");
     try {
         const response = await fetch(api + `/unFollow/${user_id}`, {
             method: "POST",
@@ -88,6 +92,7 @@ export const unFollowApi = async (user_id) => {
 
 //Find User Api
 export const findUserApi = async (keyword) => {
+    const token = localStorage.getItem("access_token");
     try {
         const response = await fetch(api + `/search?keyword=${keyword}`, {
             method: "GET",
@@ -103,6 +108,7 @@ export const findUserApi = async (keyword) => {
 
 //Get ALL user (limit)
 export const getAllUser = async () => {
+    const token = localStorage.getItem("access_token");
     const res = await fetch(api + "/all", {
         method: "GET",
         headers: {

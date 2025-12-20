@@ -16,7 +16,7 @@ export const NotificationProvider = ({ children }) => {
     useEffect(() => {
         socket.on("SERVER_SEND_NOTIFICATION", (data) => {
             setNotification((prev) =>
-                [...prev, data]
+                [data, ...prev]
             )
         });
         return () => {

@@ -3,11 +3,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { deletePostApi, getCommentApi, getDetailPost, postCommentApi } from "../api/posts.api";
 import PostImages from "../components/PostImages";
-import { CommentOutlined, DeleteFilled, EditFilled, EllipsisOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, SmileOutlined } from "@ant-design/icons";
+import { CommentOutlined, DeleteFilled, EditFilled, EllipsisOutlined, HeartFilled, HeartOutlined, PlusCircleOutlined, SendOutlined, ShareAltOutlined, SmileOutlined } from "@ant-design/icons";
 import AuthContext from "../contexts/AuthContext";
 import EmojiPicker from 'emoji-picker-react';
 import { CommentPostHelper, DeleteComment, LikePostHelper, UnLikePostHelper } from "../helpers/Post.helper";
-import { Dropdown, Space } from "antd";
+import { Button, Dropdown, Space } from "antd";
 import socket from "../socket";
 
 function PostDetail({ postId, onClose }) {
@@ -111,6 +111,7 @@ function PostDetail({ postId, onClose }) {
     });
 
 
+    console.log(post)
     return (
         <AnimatePresence>
             {post && (
@@ -145,7 +146,7 @@ function PostDetail({ postId, onClose }) {
                             {/* Cột bên phải */}
                             <div className="relative flex flex-col h-[600px]">
                                 <div className="py-5 flex items-center gap-4 border-b relative">
-                                    <img className="w-8 h-8 rounded-full object-cover" src={post.user_id.avatar ? post.user_id.avatar : ""} />
+                                    <img className="w-8 h-8 rounded-full object-cover" src={post.user_id.avatar} />
                                     <div className="font-semibold">{post.user_id.fullname}</div>
 
                                     {/*Phần option bài post*/}
@@ -156,7 +157,10 @@ function PostDetail({ postId, onClose }) {
                                                     <Space><EllipsisOutlined /></Space>
                                                 </Dropdown>
                                             </div>
-                                        </>) : (<></>)
+                                        </>) : (
+                                            <>
+                                                <div className="text-sm italic text-gray-900">{user.followings.includes(post.user_id._id) ? "đang theo dõi" : " chưa theo dõi"}</div>
+                                            </>)
                                     }
 
                                 </div>
@@ -266,7 +270,7 @@ function PostDetail({ postId, onClose }) {
                                             <CommentOutlined />
                                         </label>
                                         <span className="cursor-pointer px-4">
-                                            <SendOutlined />
+                                            <ShareAltOutlined />
                                         </span>
                                     </div>
                                     <div className="border-b pb-3">
@@ -279,7 +283,9 @@ function PostDetail({ postId, onClose }) {
                                     <form className="pt-3 flex justify-between pr-4" onSubmit={handleSubmit}>
                                         <span className="text-2xl" onClick={() => { setOpenEmotion(!openEmotion) }}><SmileOutlined /></span>
                                         <input required id="comment" name="comment" placeholder="Thêm bình luận..." className="w-[80%] border-none outline-none" value={contentComment} onChange={(e) => { setContentComment(e.target.value) }} />
-                                        <button className="text-blue-500 font-semibold">Gửi</button>
+                                        <button className="text-blue-500 font-semibold">
+                                            <SendOutlined />
+                                        </button>
                                     </form>
                                 </div>
                                 <div className="absolute bottom-[50px]"><EmojiPicker onEmojiClick={(e) => { handleEmotion(e) }} open={openEmotion} width={300} /></div>

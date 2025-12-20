@@ -1,7 +1,7 @@
 import { useContext, useState } from "react";
-import { UserOutlined, LockOutlined, EyeOutlined } from "@ant-design/icons";
+import { UserOutlined, LockOutlined, EyeOutlined, HeartTwoTone } from "@ant-design/icons";
 import { getInfoUser, login } from "../api/auth.api";
-import { message } from "antd";
+import { Button, Form, message } from "antd";
 import { useNavigate } from "react-router-dom";
 import AuthContext from "../contexts/AuthContext";
 
@@ -11,20 +11,22 @@ function Login() {
     const [showPass, setShowPass] = useState(false);
     const [messageApi, contextHolder] = message.useMessage();
     const { setUser } = useContext(AuthContext);
+    const [loading, setLoading] = useState(false);
     const nav = useNavigate();
 
-    const handleLogin = async (e) => {
-        e.preventDefault();
+    const handleLogin = async () => {
+        setLoading(true);
         const res = await login(email, password);
 
         if (res.statusCode === 401) {
+            setLoading(false)
             messageApi.error("Đăng nhập không thành công!");
         } else {
             const { access_token } = res;
-            const user = await getInfoUser(access_token);
-            setUser(user);
+            const resUser = await getInfoUser(access_token);
+            const dataUser = await resUser.json()
             localStorage.setItem("access_token", access_token);
-
+            setUser(dataUser);
             messageApi.success("Đăng nhập thành công!");
             setTimeout(() => nav("/"), 900);
         }
@@ -49,7 +51,7 @@ function Login() {
                         Đăng nhập để kết nối với mọi người
                     </p>
 
-                    <form onSubmit={handleLogin} className="space-y-6">
+                    <Form onFinish={handleLogin} className="space-y-6">
 
                         {/* Email */}
                         <div>
@@ -94,32 +96,33 @@ function Login() {
                         </div>
 
                         {/* Submit */}
-                        <button
-                            type="submit"
+                        <Button
+                            htmlType="submit"
+                            loading={loading}
                             className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 rounded-xl transition transform hover:scale-[1.02] shadow-md"
                         >
                             Đăng nhập
-                        </button>
-                    </form>
+                        </Button>
+                    </Form>
 
                     {/* Footer */}
                     <div className=" mt-6 flex justify-between">
                         <div
-                            onClick={() => {nav("/forget-password")}}
+                            onClick={() => { nav("/forget-password") }}
                             className="text-blue-500 hover:underline text-sm font-medium"
                         >
                             Quên mật khẩu?
                         </div>
                         <div
-                            onClick={() => {nav("/register")}}
+                            onClick={() => { nav("/register") }}
                             className="text-blue-500 hover:underline text-sm font-medium"
                         >
                             Đăng ký
                         </div>
                     </div>
                     <p className="text-center text-gray-400 text-xs mt-6">
-                    Made with 💙 by <span className="font-semibold text-gray-500">Hoàng Duy Linh</span>
-                </p>
+                        Made with <HeartTwoTone twoToneColor="#eb2f96" /> by <span className="font-semibold text-gray-500">Hoàng Duy Linh</span>
+                    </p>
                 </div>
             </div>
         </>

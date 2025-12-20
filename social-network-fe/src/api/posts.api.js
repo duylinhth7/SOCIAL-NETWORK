@@ -1,8 +1,9 @@
 const api = `${process.env.REACT_APP_BACKEND_URL}/posts`;
-const token = localStorage.getItem("access_token");
 
 //Create Post
 export const createPostApi = async (postData) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const formData = new FormData();
         formData.append("content", postData.content);
@@ -17,7 +18,6 @@ export const createPostApi = async (postData) => {
             headers: {
                 Authorization: `Bearer ${token}`
             },
-
             body: formData
         });
         const data = await response.json();
@@ -29,6 +29,8 @@ export const createPostApi = async (postData) => {
 
 //get post
 export const getPostsApi = async (page, limit, type) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/feed?page=${page}&limit=${limit}&type=${type}`, {
             method: "GET",
@@ -45,6 +47,8 @@ export const getPostsApi = async (page, limit, type) => {
 
 //Get post in Profile
 export const getPostInProfileApi = async (user_id, limit, page) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/profile/${user_id}?limit=${limit}&page=${page}`, {
             method: "GET",
@@ -61,6 +65,8 @@ export const getPostInProfileApi = async (user_id, limit, page) => {
 
 // Get detail Post
 export const getDetailPost = async (id) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/${id}`, {
             method: "GET",
@@ -79,6 +85,8 @@ export const getDetailPost = async (id) => {
 //Get Comment in Post
 // localhost:3000/posts/comment/68eb49fafb0c187975a8721f?page=1&limit=3
 export const getCommentApi = async (id, page, limit) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/comment/${id}?page=${page}&limit=${limit}`, {
             method: "GET",
@@ -95,6 +103,8 @@ export const getCommentApi = async (id, page, limit) => {
 
 //Post comment
 export const postCommentApi = async (id, content) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/comment/${id}`, {
             method: "POST",
@@ -112,6 +122,8 @@ export const postCommentApi = async (id, content) => {
 
 //Like Post
 export const likePostApi = async (id,) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/like/${id}`, {
             method: "POST",
@@ -129,6 +141,8 @@ export const likePostApi = async (id,) => {
 
 //UnLike Post
 export const unLikePostApi = async (id) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/unlike/${id}`, {
             method: "DELETE",
@@ -145,6 +159,8 @@ export const unLikePostApi = async (id) => {
 
 //Delete comment
 export const deleteCommentApi = async (id) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/comment/delete/${id}`, {
             method: "DELETE",
@@ -161,6 +177,8 @@ export const deleteCommentApi = async (id) => {
 
 //Delete Post
 export const deletePostApi = async (id) => {
+const token = localStorage.getItem("access_token");
+
     try {
         const response = await fetch(api + `/delete/${id}`, {
             method: "DELETE",

@@ -34,7 +34,7 @@ export class ChatService {
   //Xóa tin nhắn
   async deleteMessage(id: string){
     try {
-      return this.chatModel.deleteOne({_id: id});
+      return await this.chatModel.updateOne({_id: id}, {deleted: true});
     } catch (error) {
       return error;
     }
