@@ -17,7 +17,7 @@ function LayoutDefault() {
             `}
         >
             {/* LEFT SIDEBAR */}
-            <NavigationSidebar />
+            <div><NavigationSidebar /></div>
 
             {/* CONTENT */}
             <main className="px-2 md:px-4">

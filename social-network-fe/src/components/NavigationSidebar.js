@@ -27,6 +27,7 @@ function NavigationSidebar() {
   const nav = useNavigate();
   const [openNewPost, setOpenNewPost] = useState(false);
   const [trigger, setTrigger] = useState(true);
+  const [itemSelected, setItemSelected] = useState("home");
 
 
   useEffect(() => {
@@ -66,77 +67,150 @@ function NavigationSidebar() {
           Social Network
         </h3>
 
+        {/* Các thẻ nav */}
         <div className="flex flex-col gap-2">
-          <NavItem
-            icon={<HomeFilled />}
-            label="Trang chủ"
-            onClick={() => nav("/")}
-          />
 
-          <NavItem
-            icon={<SearchOutlined />}
-            label="Tìm kiếm"
-            onClick={() => setOpenSearch(!openSearch)}
-          />
+          {/* Trang chủ */}
+          <div
+            onClick={() => {
+              nav("/");
+              setItemSelected("home");
+            }}
+            className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+      ${itemSelected === "home" ? "text-blue-600 font-bold" : ""}
+    `}
+          >
+            <HomeFilled />
+            <span>Trang chủ</span>
+          </div>
 
-          <NavItem
-            icon={<HeartOutlined />}
-            label="Thông báo"
-            badge={unReadNoti > 0 ? unReadNoti : null}
-            onClick={() => nav("/notification")}
-          />
+          {/* Tìm kiếm */}
+          <div
+            onClick={() => {
+              setOpenSearch(!openSearch);
+              setItemSelected("search");
+            }}
+            className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+      ${itemSelected === "search" ? "text-blue-600 font-bold" : ""}
+    `}
+          >
+            <SearchOutlined />
+            <span>Tìm kiếm</span>
+          </div>
 
-          <NavItem
-            icon={<MessageFilled />}
-            label="Tin nhắn"
-            onClick={() => nav("/messages")}
-          />
-          <NavItem
-            icon={<VideoCameraAddOutlined />}
-            label="Tạo bài viết mới "
-            onClick={() => {setOpenNewPost(true)}}
-          />
+          {/* Thông báo */}
+          <div
+            onClick={() => {
+              nav("/notification");
+              setItemSelected("notification");
+            }}
+            className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+      ${itemSelected === "notification" ? "text-blue-600 font-bold" : ""}
+    `}
+          >
+            <HeartOutlined />
+            <span>Thông báo</span>
 
+            {unReadNoti > 0 && (
+              <span className="ml-auto bg-red-500 text-white text-xs px-2 rounded-full">
+                {unReadNoti}
+              </span>
+            )}
+          </div>
+
+          {/* Tin nhắn */}
+          <div
+            onClick={() => {
+              nav("/messages");
+              setItemSelected("messages");
+            }}
+            className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+      ${itemSelected === "messages" ? "text-blue-600 font-bold" : ""}
+    `}
+          >
+            <MessageFilled />
+            <span>Tin nhắn</span>
+          </div>
+
+          {/* Tạo bài viết */}
+          <div
+            onClick={() => {
+              setOpenNewPost(true);
+              setItemSelected("new-post");
+            }}
+            className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+      ${itemSelected === "new-post" ? "text-blue-600 font-bold" : ""}
+    `}
+          >
+            <VideoCameraAddOutlined />
+            <span>Tạo bài viết mới</span>
+          </div>
+
+          {/* ĐÃ ĐĂNG NHẬP */}
           {user?._id ? (
             <>
-              <NavItem
-                icon={
-                  <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-gray-200">
-                    <img
-                      src={
-                        user.avatar ||
-                        "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"
-                      }
-                      alt="avatar"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                }
-                label="Trang cá nhân"
-                onClick={() => nav(`/profile/${user._id}`)}
-              />
+              <div
+                onClick={() => {
+                  nav(`/profile/${user._id}`);
+                  setItemSelected("profile");
+                }}
+                className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+          ${itemSelected === "profile" ? "text-blue-600 font-bold" : ""}
+        `}
+              >
+                <div className="w-8 h-8 rounded-full overflow-hidden">
+                  <img
+                    src={
+                      user.avatar ||
+                      "https://media-cdn-v2.laodong.vn/storage/newsportal/2025/2/4/1458351/Ronaldo-1.jpg"
+                    }
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span>Trang cá nhân</span>
+              </div>
 
-              <NavItem
-                icon={<LogoutOutlined />}
-                label="Đăng xuất"
+              <div
                 onClick={handleLogout}
-              />
+                className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100"
+              >
+                <LogoutOutlined />
+                <span>Đăng xuất</span>
+              </div>
             </>
           ) : (
             <>
-              <NavItem
-                icon={<LoginOutlined />}
-                label="Đăng nhập"
-                onClick={() => nav("/login")}
-              />
-              <NavItem
-                icon={<UserAddOutlined />}
-                label="Đăng ký"
-                onClick={() => nav("/register")}
-              />
+              {/* Chưa đăng nhập */}
+              <div
+                onClick={() => {
+                  nav("/login");
+                  setItemSelected("login");
+                }}
+                className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+          ${itemSelected === "login" ? "text-blue-600 font-bold" : ""}
+        `}
+              >
+                <LoginOutlined />
+                <span>Đăng nhập</span>
+              </div>
+
+              <div
+                onClick={() => {
+                  nav("/register");
+                  setItemSelected("register");
+                }}
+                className={`flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-gray-100
+          ${itemSelected === "register" ? "text-blue-600 font-bold" : ""}
+        `}
+              >
+                <UserAddOutlined />
+                <span>Đăng ký</span>
+              </div>
             </>
           )}
         </div>
+
+
       </div>
 
       {/* Mobile nav */}
