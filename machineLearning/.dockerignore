@@ -25,3 +25,7 @@ env/
 # OS-specific
 .DS_Store
 Thumbs.db
+# ML Notebooks
+notebook/
+*.ipynb
+
