@@ -190,9 +190,13 @@ function PostDetail({ postId, onClose }) {
 
                                                                 {/* Cảnh báo toxic */}
                                                                 {item.toxic && (
-                                                                    <div className="pl-10 text-xs text-red-600 font-semibold">
-                                                                        ⚠️ Comment này chứa nội dung xấu độc hại, sẽ không được hiển thị
+                                                                    <div className="pl-10 mt-1">
+                                                                        <div className="inline-flex items-center gap-2 px-3 py-1 text-xs text-red-500 bg-red-50 rounded-full border border-red-200">
+                                                                            <span>⚠️</span>
+                                                                            <span>Nội dung bị ẩn do vi phạm tiêu chuẩn cộng đồng</span>
+                                                                        </div>
                                                                     </div>
+
                                                                 )}
 
                                                                 <div className="flex justify-between items-center pt-2">

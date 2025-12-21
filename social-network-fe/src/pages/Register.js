@@ -11,6 +11,7 @@ function Register() {
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [messageApi, contextHolder] = message.useMessage();
   const { setUser } = useContext(AuthContext)
+  const [loading, setLoading] = useState(false);
   const nav = useNavigate();
 
   const handleUpload = (file) => {
@@ -41,6 +42,7 @@ function Register() {
         type: 'success',
         content: 'Đăng ký thành công!',
       });
+      setLoading(false);
       setTimeout(() => {
         nav("/")
       }, 2000)
@@ -139,7 +141,7 @@ function Register() {
             </Form.Item>
 
             <Form.Item>
-              <Button type="primary" htmlType="submit" className="w-full">
+              <Button type="primary" htmlType="submit" className="w-full" onClick={() => {setLoading(true)}}>
                 Đăng ký
               </Button>
             </Form.Item>
