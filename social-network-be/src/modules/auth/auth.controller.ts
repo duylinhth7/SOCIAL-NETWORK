@@ -8,10 +8,12 @@ import {
   Delete,
   UseGuards,
   Req,
+  Res,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
@@ -42,8 +44,27 @@ export class AuthController {
   //Đăng nhập
   @UseGuards(AuthGuard('local'))
   @Post('login')
-  login(@Req() req: any) {
-    return this.authService.login(req.user);
+  async login(@Req() req: any,  @Res({ passthrough: true }) res: Response) {
+    const result = await this.authService.login(req.user);
+    if (!result) {
+      throw new BadRequestException('Login failed');
+    }
+    const {access_token, refresh_token} = result;
+
+    //Set cookie
+    res.cookie("access_token", access_token, {
+      httpOnly: true,
+      secure:  false,
+      sameSite: "lax"
+    });
+    res.cookie("refresh_token", refresh_token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax"
+    });
+    return {
+      message: "Log in Success!"
+    };
   }
 
   //Get info me

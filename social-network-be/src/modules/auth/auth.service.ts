@@ -17,6 +17,7 @@ import { ForgetPassword } from 'src/schemas/forgetPassword.schema';
 import { ResetPasswordAuthDto } from './dto/resetPassword-auth.dto';
 import { sendMail } from 'src/helpers/sendMail';
 import { LoginAuthDto } from './dto/login-auth.dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
@@ -27,6 +28,7 @@ export class AuthService {
     private readonly userService: UsersService,
     private readonly jwtService: JwtService,
     private readonly uploadService: UploadService,
+    private readonly configService: ConfigService
   ) {}
 
   //ValidateUser
@@ -79,9 +81,15 @@ export class AuthService {
   async login(user: any) {
     try {
       const payload = { email: user['email'] };
+      const access_token:string =  await this.jwtService.sign(payload);
+      const refresh_token:string = await this.jwtService.sign(payload, {
+        secret: this.configService.get("REFRESH_SECRET"),
+        expiresIn: this.configService.get("REFRESH_EXPIRES")
+      })
       return {
-        access_token: await this.jwtService.sign(payload),
-      };
+        access_token,
+        refresh_token
+      } 
     } catch (error) {
       console.log(error);
     }
